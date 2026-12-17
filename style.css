@@ -42,3 +42,5 @@ canvas { display:block; width:100%; height:100%; touch-action:none; }
 #interaction-hint { position:absolute; z-index:3; left:50%; bottom:24px; transform:translateX(-50%); padding:10px 16px; border-radius:24px; color:#fff4dc; background:rgba(46,34,48,.78); border:1px solid rgba(255,224,185,.42); font-size:12px; opacity:0; transition:opacity .2s; pointer-events:none; text-align:center; backdrop-filter:blur(8px); }
 #interaction-hint.visible { opacity:1; }
 @media(max-width:700px) { #interaction-hint { bottom:150px; width:max-content; max-width:calc(100% - 32px); font-size:11px; } }
+
+@media(max-width:700px){#interact-button{position:absolute;right:18px;bottom:62px;pointer-events:auto;border:1px solid #ffe4ef88;border-radius:22px;padding:11px 15px;background:#6d365dcc;color:#fff;font-weight:650;font-size:12px;touch-action:manipulation;display:none}#interact-button.visible{display:block}}
