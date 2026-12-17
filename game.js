@@ -197,7 +197,7 @@ for(const x of [-.21,.21]){const blush=new THREE.Mesh(new THREE.SphereGeometry(.
 const arms=[],legs=[];
 for(const x of [-.39,.39]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.095,.48,5,8),skin);arm.position.set(x,1.18,0);arm.rotation.z=x<0?-.18:.18;arm.castShadow=true;player.add(arm);arms.push(arm);}
 for(const x of [-.19,.19]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.095,.42,5,8),skin);leg.position.set(x,.34,0);leg.castShadow=true;player.add(leg);legs.push(leg);const shoe=new THREE.Mesh(new THREE.SphereGeometry(.15,9,7),shoeMat);shoe.scale.set(1,.65,1.4);shoe.position.set(x,.12,.08);player.add(shoe);}
-player.position.set(0,.75,8);
+player.position.set(0,.75,8);\nlet dancing=false;
 
 // Editor of the four personal gifts.
 const editor=document.querySelector("#gift-editor"),giftSelect=document.querySelector("#gift-select"),giftTitle=document.querySelector("#gift-title"),giftMessage=document.querySelector("#gift-message"),giftStatus=document.querySelector("#gift-status");
@@ -262,7 +262,91 @@ function isBlocked(x,z){
  return Math.hypot(x,z)>20.2;
 }
 const clock=new THREE.Clock(),forward=new THREE.Vector3(),right=new THREE.Vector3(),move=new THREE.Vector3(),target=new THREE.Vector3(),cameraOffset=new THREE.Vector3();
-function animate(){
+
+/* Experiencias inspiradas en la sala de recuerdos: galería, preguntas, retos, cartas, quiz y pastel. */
+const featurePanel=document.querySelector("#experience-panel");
+const featureTitle=document.querySelector("#experience-title");
+const featureContent=document.querySelector("#experience-content");
+const photoFiles=document.querySelector("#photo-files");
+let galleryUrls=[];
+const questions=[
+ "¿Cuál fue el momento en que más te has reído conmigo?",
+ "¿Qué lugar te gustaría conocer juntos?",
+ "¿Qué pequeño detalle mío te alegra el día?",
+ "¿Qué canción te recuerda a nosotros?",
+ "¿Qué recuerdo nuestro guardarías para siempre?"
+];
+const challenges=[
+ "Digan tres cosas que admiran del otro.",
+ "Recreen una foto bonita que tengan juntos.",
+ "Elijan una canción y bailen una canción completa.",
+ "Cada uno cuente un recuerdo que nunca quiere olvidar.",
+ "Inventen un nombre para este rincón de su mundo."
+];
+const letters=[
+ "Si pudiera guardar un instante en una cajita, elegiría uno en el que estemos riéndonos sin preocuparnos por nada.",
+ "No hace falta que cada día sea extraordinario. Me basta con que sigamos encontrando cosas bonitas en los días normales.",
+ "Este pequeño mundo es una forma de decirte que los recuerdos más valiosos son los que construimos con cariño."
+];
+let questionIndex=0,challengeIndex=0,letterIndex=0,quizScore=0,quizIndex=0;
+const quizQuestions=[
+ {q:"¿Qué plan disfrutarían más?",a:["Una aventura espontánea","Una tarde tranquila juntos"],correct:0},
+ {q:"¿Qué recuerdo prefieren crear?",a:["Uno lleno de risas","Uno lleno de detalles"],correct:1},
+ {q:"¿Qué es lo más importante al trabajar en equipo?",a:["Escucharse y apoyarse","Tener siempre la razón"],correct:0},
+ {q:"¿Cómo cuidarían un día difícil?",a:["Con paciencia y conversación","Ignorando lo que pasa"],correct:0},
+ {q:"¿Qué hace especial este mundo?",a:["Los objetos","Las historias que comparten"],correct:1}
+];
+function openExperience(title,html){
+ featureTitle.textContent=title;featureContent.innerHTML=html;
+ featurePanel.classList.add("open");featurePanel.setAttribute("aria-hidden","false");
+}
+function closeExperience(){featurePanel.classList.remove("open");featurePanel.setAttribute("aria-hidden","true");}
+document.querySelector("#close-experience").addEventListener("click",closeExperience);
+featurePanel.addEventListener("click",e=>{if(e.target===featurePanel)closeExperience();});
+document.querySelectorAll("[data-feature]").forEach(btn=>btn.addEventListener("click",()=>{
+ const feature=btn.dataset.feature;
+ if(feature==="gallery"){
+  openExperience("Nuestra galería",'<p class="feature-copy">Añade fotos para verlas aquí durante esta visita.</p><button class="feature-action" id="add-photos">＋ Añadir fotos</button><div class="photo-grid" id="photo-grid"></div>');
+  const grid=document.querySelector("#photo-grid");
+  galleryUrls.forEach(url=>{const img=document.createElement("img");img.src=url;grid.append(img);});
+  document.querySelector("#add-photos").addEventListener("click",()=>photoFiles.click());
+ }else if(feature==="questions"){
+  openExperience("Preguntas para conocernos",'<p class="feature-copy" id="question-text"></p><button class="feature-action" id="next-question">Otra pregunta</button>');
+  document.querySelector("#question-text").textContent=questions[questionIndex%questions.length];
+  document.querySelector("#next-question").addEventListener("click",()=>{questionIndex++;document.querySelector("#question-text").textContent=questions[questionIndex%questions.length];});
+ }else if(feature==="challenges"){
+  openExperience("Un reto para los dos",'<p class="feature-copy" id="challenge-text"></p><button class="feature-action" id="next-challenge">Nuevo reto</button>');
+  document.querySelector("#challenge-text").textContent=challenges[challengeIndex%challenges.length];
+  document.querySelector("#next-challenge").addEventListener("click",()=>{challengeIndex++;document.querySelector("#challenge-text").textContent=challenges[challengeIndex%challenges.length];});
+ }else if(feature==="letters"){
+  openExperience("Cartas para guardar",'<article class="love-letter" id="letter-text"></article><button class="feature-action" id="next-letter">Leer otra carta</button>');
+  document.querySelector("#letter-text").textContent=letters[letterIndex%letters.length];
+  document.querySelector("#next-letter").addEventListener("click",()=>{letterIndex++;document.querySelector("#letter-text").textContent=letters[letterIndex%letters.length];});
+ }else if(feature==="quiz"){startQuiz();}
+ else if(feature==="cake"){openExperience("Un deseo para nosotros",'<div class="cake-emoji">🎂</div><p class="feature-copy">Pide un deseo y apaga las velitas.</p><button class="feature-action" id="blow-candles">Apagar las velitas ✨</button>');document.querySelector("#blow-candles").addEventListener("click",()=>{document.querySelector(".cake-emoji").textContent="🎂";document.querySelector("#blow-candles").textContent="¡Deseo guardado en el corazón! ♥";});}
+}));
+function startQuiz(){
+ quizIndex=0;quizScore=0;renderQuizQuestion();
+}
+function renderQuizQuestion(){
+ if(quizIndex>=quizQuestions.length){openExperience("Resultado del test",'<div class="quiz-result">♥ '+quizScore+' / '+quizQuestions.length+'</div><p class="feature-copy">Este resultado es solo un juego: lo importante es escucharse, respetarse y seguir creando recuerdos.</p><button class="feature-action" id="restart-quiz">Repetir test</button>');document.querySelector("#restart-quiz").addEventListener("click",startQuiz);return;}
+ const q=quizQuestions[quizIndex];
+ openExperience("Test de compatibilidad · "+(quizIndex+1)+"/"+quizQuestions.length,'<p class="feature-copy">'+q.q+'</p><div class="quiz-options">'+q.a.map((a,i)=>'<button class="feature-action" data-answer="'+i+'">'+a+'</button>').join("")+'</div>');
+ featureContent.querySelectorAll("[data-answer]").forEach(b=>b.addEventListener("click",()=>{if(Number(b.dataset.answer)===q.correct)quizScore++;quizIndex++;renderQuizQuestion();}));
+}
+photoFiles.addEventListener("change",()=>{
+ const files=Array.from(photoFiles.files||[]).filter(f=>f.type.startsWith("image/")).slice(0,12);
+ files.forEach(file=>{const url=URL.createObjectURL(file);galleryUrls.push(url);});
+ const grid=document.querySelector("#photo-grid");
+ if(grid){grid.innerHTML="";galleryUrls.forEach(url=>{const img=document.createElement("img");img.src=url;grid.append(img);});}
+ photoFiles.value="";
+});
+document.querySelector("#dance-toggle").addEventListener("click",e=>{
+ dancing=!dancing;e.currentTarget.classList.toggle("active",dancing);
+ e.currentTarget.querySelector("span").textContent=dancing?"Dejar de bailar":"Bailar";
+ if(dancing)showMessage("¡Que suene nuestra canción! ♫");else showMessage("Guardemos este baile como otro recuerdo.");
+});
+\nfunction animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04),time=clock.elapsedTime;
  const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
