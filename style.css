@@ -95,3 +95,6 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
  .mobile-controls{bottom:66px}
  #interaction-hint{bottom:185px}
 }
+
+.gift-button:disabled{opacity:.48;cursor:not-allowed;filter:saturate(.55)}
+@media(max-width:640px){.top-actions{flex-wrap:wrap;justify-content:flex-end;max-width:64vw}.music-status{max-width:48vw!important;top:112px!important;right:12px!important}}
