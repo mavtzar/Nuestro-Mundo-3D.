@@ -64,12 +64,13 @@ function makeTree(x,z,s=1,variant=0){
 }
 for(let i=0;i<(isSmallDevice?17:24);i++){
  const a=i*2.399, r=8.3+(i%5)*2.1, x=Math.cos(a)*r,z=Math.sin(a)*r;
- if(Math.hypot(x+4,z-1.5)>4.8 && Math.hypot(x,z-8)>3.2) makeTree(x,z,.78+(i%4)*.11,i);
+ if(Math.hypot(x+4,z-1.5)>4.8 && Math.hypot(x,z-8)>3.2 && !(x>-5.2&&x<2.2&&z>1&&z<10)) makeTree(x,z,.78+(i%4)*.11,i);
 }
 
 // Rock clusters.
 for(let i=0;i<13;i++){
  const a=i*2.17,r=7.5+(i%4)*3.05,x=Math.cos(a)*r,z=Math.sin(a)*r;
+ if(x>-5.2&&x<2.2&&z>1&&z<10)continue;
  const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.48+(i%3)*.2,1),mat(0x899394));
  rock.position.set(x,.95,z);rock.rotation.set(i*.3,i*.8,i*.2);rock.scale.y=.7;
  rock.castShadow=true;island.add(rock);colliders.push({x,z,r:.95});
@@ -97,7 +98,7 @@ colliders.push({x:-4,z:1.5,r:2.05});
 const flowerColors=[0xf2b5c8,0xf3d68f,0xfff4e8,0xc5b2e8,0xe89b8c];
 for(let i=0;i<(isSmallDevice?36:56);i++){
  const a=i*2.399,r=5.6+(i%7)*2.0,x=Math.cos(a)*r,z=Math.sin(a)*r;
- if(Math.hypot(x+4,z-1.5)<2.35)continue;
+ if(Math.hypot(x+4,z-1.5)<2.35 || (x>-5.2&&x<2.2&&z>1&&z<10))continue;
  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.018,.03,.38,5),mat(0x47784c));stem.position.set(x,.94,z);island.add(stem);
  const bloom=new THREE.Mesh(new THREE.SphereGeometry(.13,8,7),mat(flowerColors[i%flowerColors.length]));bloom.position.set(x,1.17,z);bloom.scale.y=.72;island.add(bloom);
  for(let p=0;p<3;p++){const petal=new THREE.Mesh(new THREE.SphereGeometry(.075,7,6),mat(flowerColors[i%flowerColors.length]));const a2=p*Math.PI*2/3;petal.position.set(x+Math.cos(a2)*.12,1.17,z+Math.sin(a2)*.12);island.add(petal);}
@@ -124,7 +125,7 @@ for(let i=0;i<(isSmallDevice?5:9);i++){
  const cap=new THREE.Mesh(new THREE.SphereGeometry(.23,10,7),mat([0xe88c91,0xdba6c9,0xe7b66e][i%3]));
  cap.scale.y=.55;cap.position.y=.34;g.add(cap);
  for(let d=0;d<3;d++){const dot=new THREE.Mesh(new THREE.SphereGeometry(.035,6,5),mat(0xfff6e9));dot.position.set((d-1)*.1,.43,.13);g.add(dot);}
- const a=i*2.1,r=7+(i%3)*3.1;g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);island.add(g);mushrooms.push(g);
+ const a=i*2.1,r=7+(i%3)*3.1,mx=Math.cos(a)*r,mz=Math.sin(a)*r;if(mx>-5.2&&mx<2.2&&mz>1&&mz<10)continue;g.position.set(mx,0,mz);island.add(g);mushrooms.push(g);
 }
 const heartShape=new THREE.Shape();
 heartShape.moveTo(0,.12);heartShape.bezierCurveTo(-.42,.48,-.72,.05,0,-.42);heartShape.bezierCurveTo(.72,.05,.42,.48,0,.12);
@@ -138,6 +139,7 @@ for(let i=0;i<7;i++){
 }
 // Pequeños grupos de flores junto a los bancos y el camino.
 for(const [x,z] of [[4,-3],[6,-3],[-9,-3],[-11,-4],[1,7],[-2,6],[3,4],[-7,5]]){
+ if(x>-5.2&&x<2.2&&z>1&&z<10)continue;
  for(let j=0;j<3;j++){
   const a=j*Math.PI*2/3,px=x+Math.cos(a)*.22,pz=z+Math.sin(a)*.22;
   const petal=new THREE.Mesh(new THREE.SphereGeometry(.12,7,6),mat(flowerColors[(j+Math.round(x+z)+20)%flowerColors.length]));
@@ -257,15 +259,14 @@ document.querySelector("#interact-button").addEventListener("click",()=>interact
 const interactionHint=document.querySelector("#interaction-hint");
 const interactButton=document.querySelector("#interact-button");
 const musicInput=document.querySelector("#music-file"), musicAudio=document.querySelector("#background-music");
-const musicStatus=document.querySelector("#music-status");
-let musicObjectUrl=null;
+const musicStatus=document.querySelector("#music-status"),saveMusicButton=document.querySelector("#save-music"),playMusicButton=document.querySelector("#play-music");
+let musicObjectUrl=null,pendingMusicFile=null;
 const MUSIC_DB="nuestro-mundo-media",MUSIC_STORE="audio",MUSIC_KEY="selected-song";
 function openMusicDB(){
  return new Promise((resolve,reject)=>{
   const request=indexedDB.open(MUSIC_DB,1);
   request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(MUSIC_STORE))db.createObjectStore(MUSIC_STORE);};
-  request.onsuccess=()=>resolve(request.result);
-  request.onerror=()=>reject(request.error);
+  request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
  });
 }
 async function saveMusicFile(file){
@@ -281,47 +282,48 @@ async function loadSavedMusic(){
  try{
   const db=await openMusicDB();
   const saved=await new Promise((resolve,reject)=>{
-   const tx=db.transaction(MUSIC_STORE,"readonly");
-   const request=tx.objectStore(MUSIC_STORE).get(MUSIC_KEY);
+   const tx=db.transaction(MUSIC_STORE,"readonly"),request=tx.objectStore(MUSIC_STORE).get(MUSIC_KEY);
    request.onsuccess=()=>resolve(request.result||null);request.onerror=()=>reject(request.error);
   });
   db.close();
   if(saved?.blob){
-   musicObjectUrl=URL.createObjectURL(saved.blob);musicAudio.src=musicObjectUrl;
-   musicStatus.textContent="Canción guardada: "+saved.name+" · Pulsa reproducir";
-  }
+   if(musicObjectUrl)URL.revokeObjectURL(musicObjectUrl);
+   musicObjectUrl=URL.createObjectURL(saved.blob);musicAudio.src=musicObjectUrl;musicAudio.load();
+   musicStatus.textContent="♫ Canción lista: "+saved.name+" · Pulsa Reproducir";
+   playMusicButton.disabled=false;
+  }else{musicStatus.textContent="Elige y guarda una canción en este dispositivo.";}
  }catch(error){musicStatus.textContent="No se pudo recuperar la canción guardada.";}
 }
-let pendingMusicFile=null;
-const saveMusicButton=document.querySelector("#save-music");
 document.querySelector("#choose-music").addEventListener("click",()=>musicInput.click());
 musicInput.addEventListener("change",()=>{
  const file=musicInput.files?.[0];if(!file)return;
- if(!file.type.startsWith("audio/")){musicStatus.textContent="Selecciona un archivo de audio.";return;}
- pendingMusicFile=file;
- musicStatus.textContent="Seleccionada: "+file.name+" · Pulsa Guardar canción";
+ if(!file.type.startsWith("audio/")){musicStatus.textContent="Ese archivo no parece ser audio.";return;}
+ pendingMusicFile=file;musicStatus.textContent="Seleccionada: "+file.name+" · Ahora pulsa Guardar";
  saveMusicButton.disabled=false;
 });
 saveMusicButton.addEventListener("click",async()=>{
  if(!pendingMusicFile){musicStatus.textContent="Primero elige una canción.";return;}
- const file=pendingMusicFile;
- musicStatus.textContent="Guardando canción en este dispositivo…";
+ const file=pendingMusicFile;musicStatus.textContent="Guardando canción…";
  try{
   await saveMusicFile(file);
   if(musicObjectUrl)URL.revokeObjectURL(musicObjectUrl);
   musicObjectUrl=URL.createObjectURL(file);musicAudio.src=musicObjectUrl;musicAudio.load();
-  musicStatus.textContent="Guardada: "+file.name+" · Se conservará en este navegador";
-  pendingMusicFile=null;musicInput.value="";saveMusicButton.disabled=true;
- }catch(error){musicStatus.textContent="No se pudo guardar. Comprueba el espacio disponible.";}
+  pendingMusicFile=null;musicInput.value="";saveMusicButton.disabled=true;playMusicButton.disabled=false;
+  musicStatus.textContent="Canción guardada en este navegador: "+file.name;
+  try{await musicAudio.play();playMusicButton.textContent="Ⅱ Pausar";musicStatus.textContent="♪ Reproduciendo: "+file.name;}
+  catch{musicStatus.textContent="Canción guardada. Pulsa Reproducir para escucharla.";}
+ }catch(error){musicStatus.textContent="No se pudo guardar; revisa el espacio disponible del navegador.";}
 });
-musicAudio.addEventListener("play",()=>musicStatus.textContent="♪ Música en reproducción");
-musicAudio.addEventListener("pause",()=>{if(musicAudio.src)musicStatus.textContent="Música en pausa";});
-async function startSavedMusic(){
- if(!musicAudio.src||!musicAudio.paused)return;
- try{await musicAudio.play();}catch(error){musicStatus.textContent="Toca el botón de reproducir para escuchar la canción.";}
-}
-window.addEventListener("pointerdown",startSavedMusic,{once:true});
-window.addEventListener("keydown",startSavedMusic,{once:true});
+playMusicButton.addEventListener("click",async()=>{
+ if(!musicAudio.src){musicStatus.textContent="Primero elige y guarda una canción.";return;}
+ try{
+  if(musicAudio.paused){await musicAudio.play();playMusicButton.textContent="Ⅱ Pausar";musicStatus.textContent="♪ Música en reproducción";}
+  else{musicAudio.pause();playMusicButton.textContent="▶ Reproducir";musicStatus.textContent="Música en pausa";}
+ }catch(error){musicStatus.textContent="El navegador no pudo reproducir este archivo. Vuelve a elegirlo en MP3 o M4A.";}
+});
+musicAudio.addEventListener("play",()=>{playMusicButton.textContent="Ⅱ Pausar";});
+musicAudio.addEventListener("pause",()=>{playMusicButton.textContent="▶ Reproducir";});
+musicAudio.addEventListener("error",()=>{musicStatus.textContent="No se pudo leer el audio. Prueba con un archivo MP3 o M4A."});
 loadSavedMusic();
 let nearbyMemory=null;
 function showMessage(message){
@@ -450,7 +452,16 @@ document.querySelector("#dance-toggle").addEventListener("click",e=>{
 
 function animate(){
  requestAnimationFrame(animate);
+// Luciérnagas luminosas decorativas que flotan sin ocupar el camino.
+const fireflies=[];
+for(let i=0;i<(isSmallDevice?7:12);i++){
+ const glow=new THREE.Mesh(new THREE.SphereGeometry(.055,7,6),new THREE.MeshBasicMaterial({color:0xffefb0}));
+ const halo=new THREE.PointLight(0xffdf9a,.22,2.1,2);const group=new THREE.Group();group.add(glow,halo);
+ const a=i*2.399,r=14+(i%4)*1.3;group.position.set(Math.cos(a)*r,1.5+(i%4)*.55,Math.sin(a)*r);
+ island.add(group);fireflies.push({group,phase:i*1.3,baseY:group.position.y});
+}
  const dt=Math.min(clock.getDelta(),.04),time=clock.elapsedTime;
+ fireflies.forEach(f=>{f.group.position.y=f.baseY+Math.sin(time*1.6+f.phase)*.3;f.group.position.x+=Math.sin(time*.7+f.phase)*dt*.1;});
  butterflies.forEach((b)=>{b.group.position.y=b.baseY+Math.sin(time*2.2+b.phase)*.18;b.group.position.x+=Math.sin(time*1.2+b.phase)*dt*.12;b.wings.forEach((w,i)=>{w.rotation.z=Math.sin(time*13+b.phase+i)*.62*(i===0?-1:1);});});
  floatingHearts.forEach((h)=>{h.mesh.position.y=h.baseY+Math.sin(time*1.35+h.phase)*.16;h.mesh.rotation.y=Math.sin(time*.7+h.phase)*.18;});
  mushrooms.forEach((m,i)=>{m.rotation.y=Math.sin(time*.35+i)*.04;});
