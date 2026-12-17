@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a43">
+  <title>Nuestro Mundo 3D</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="game">
+    <div class="topbar">
+      <div class="brand"><span class="brand-dot"></span><div><strong>Nuestro Mundo</strong><small>Un lugar para explorar</small></div></div>
+      <div class="progress"><span id="crystal-count">0</span><span class="slash">/</span><span>8 cristales</span><div class="progress-track"><i id="progress-fill"></i></div></div>
+    </div>
+    <div class="help" id="help">
+      <strong>Explora la isla</strong>
+      <span>WASD o flechas para moverte · Arrastra para mirar</span>
+      <button id="dismiss-help" aria-label="Cerrar ayuda">×</button>
+    </div>
+    <div id="message" role="status"></div>
+    <div class="crosshair" aria-hidden="true"></div>
+    <div class="mobile-controls" aria-label="Controles táctiles">
+      <div class="dpad">
+        <button data-key="ArrowUp" class="up">▲</button>
+        <button data-key="ArrowLeft" class="left">◀</button>
+        <button data-key="ArrowDown" class="down">▼</button>
+        <button data-key="ArrowRight" class="right">▶</button>
+      </div>
+      <div class="look-hint">Desliza la pantalla para mirar</div>
+    </div>
+    <div class="footer-note">Tu progreso se guarda en este dispositivo</div>
+  </div>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
