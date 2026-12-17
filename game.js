@@ -75,39 +75,29 @@ for(let i=0;i<13;i++){
  rock.castShadow=true;island.add(rock);colliders.push({x,z,r:.95});
 }
 
-// A proper little cottage: walls, gabled roof, framed windows, porch and chimney.
-const house=new THREE.Group();
-const wallMat=mat(0xf0d9bd), trim=mat(0x8c5c50), roofMat=mat(0x684c5b), glass=mat(0xffe6ae,.28,{emissive:0xffbd69,emissiveIntensity:.7});
-const body=new THREE.Mesh(new THREE.BoxGeometry(3.65,2.65,3.25),wallMat);
-body.position.y=1.38;body.castShadow=true;body.receiveShadow=true;house.add(body);
-const frontZ=1.64;
-const door=new THREE.Mesh(new THREE.BoxGeometry(.78,1.55,.12),darkWood);door.position.set(0,1.48,frontZ+.035);house.add(door);
-const doorFrame=new THREE.Mesh(new THREE.BoxGeometry(.96,1.72,.1),trim);doorFrame.position.set(0,1.48,frontZ-.04);house.add(doorFrame);
-const doorPanel=new THREE.Mesh(new THREE.BoxGeometry(.7,1.43,.035),darkWood);doorPanel.position.set(0,1.48,frontZ+.11);house.add(doorPanel);
-const knob=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),mat(0xe9c47d,.3,{metalness:.6}));knob.position.set(.25,1.45,frontZ+.15);house.add(knob);
-for(const x of [-1.13,1.13]){
- const frame=new THREE.Mesh(new THREE.BoxGeometry(.78,.88,.13),trim);frame.position.set(x,1.62,frontZ+.025);house.add(frame);
- const pane=new THREE.Mesh(new THREE.BoxGeometry(.62,.72,.06),glass);pane.position.set(x,1.62,frontZ+.11);house.add(pane);
- const crossV=new THREE.Mesh(new THREE.BoxGeometry(.045,.76,.07),mat(0xffe6c8));crossV.position.set(x,1.62,frontZ+.15);house.add(crossV);
- const crossH=new THREE.Mesh(new THREE.BoxGeometry(.68,.045,.07),mat(0xffe6c8));crossH.position.set(x,1.62,frontZ+.15);house.add(crossH);
-}
-const roofLeft=new THREE.Mesh(new THREE.BoxGeometry(2.35,.22,3.85),roofMat);roofLeft.position.set(-.91,2.95,0);roofLeft.rotation.z=.58;roofLeft.castShadow=true;house.add(roofLeft);
-const roofRight=new THREE.Mesh(new THREE.BoxGeometry(2.35,.22,3.85),roofMat);roofRight.position.set(.91,2.95,0);roofRight.rotation.z=-.58;roofRight.castShadow=true;house.add(roofRight);
-const chimney=new THREE.Mesh(new THREE.BoxGeometry(.48,1.45,.52),mat(0xb87968));chimney.position.set(1.12,3.35,-.72);chimney.castShadow=true;house.add(chimney);
-const chimneyCap=new THREE.Mesh(new THREE.BoxGeometry(.62,.14,.65),trim);chimneyCap.position.set(1.12,4.1,-.72);house.add(chimneyCap);
-const porch=new THREE.Mesh(new THREE.BoxGeometry(2.55,.2,1.2),mat(0xb98262));porch.position.set(0,.86,2.1);porch.castShadow=true;house.add(porch);
-for(const x of [-1.05,1.05]){
- const post=new THREE.Mesh(new THREE.CylinderGeometry(.075,.09,2.05,8),mat(0xf7e5d0));post.position.set(x,1.25,2.55);post.castShadow=true;house.add(post);
-}
-const step=new THREE.Mesh(new THREE.BoxGeometry(1.35,.18,.48),mat(0xc6a18a));step.position.set(0,.82,2.85);house.add(step);
-house.position.set(-4,0,1.5);house.rotation.y=.12;island.add(house);
-colliders.push({x:-4,z:1.5,r:2.9});
+// Fuente ornamental central con estanque, pedestal, varios niveles y chorros de agua.
+const fountain=new THREE.Group();
+const stone=mat(0xd8c9bb),stoneDark=mat(0x9f8f86),waterMat=new THREE.MeshPhysicalMaterial({color:0x77cde0,transparent:true,opacity:.78,roughness:.16,metalness:.08});
+const pool=new THREE.Mesh(new THREE.CylinderGeometry(1.85,1.95,.32,48),stone);pool.position.y=.16;pool.castShadow=true;pool.receiveShadow=true;fountain.add(pool);
+const poolWater=new THREE.Mesh(new THREE.CylinderGeometry(1.62,1.68,.055,48),waterMat);poolWater.position.y=.34;fountain.add(poolWater);
+const rim=new THREE.Mesh(new THREE.TorusGeometry(1.78,.13,10,48),stoneDark);rim.rotation.x=Math.PI/2;rim.position.y=.36;fountain.add(rim);
+const pedestal=new THREE.Mesh(new THREE.CylinderGeometry(.42,.62,1.05,20),stoneDark);pedestal.position.y=.88;pedestal.castShadow=true;fountain.add(pedestal);
+const lowerBowl=new THREE.Mesh(new THREE.CylinderGeometry(1.08,.48,.25,32),stone);lowerBowl.position.y=1.48;lowerBowl.castShadow=true;fountain.add(lowerBowl);
+const lowerWater=new THREE.Mesh(new THREE.CylinderGeometry(.91,.48,.045,32),waterMat);lowerWater.position.y=1.62;fountain.add(lowerWater);
+const upperStem=new THREE.Mesh(new THREE.CylinderGeometry(.18,.27,.72,16),stoneDark);upperStem.position.y=1.95;fountain.add(upperStem);
+const upperBowl=new THREE.Mesh(new THREE.CylinderGeometry(.62,.22,.18,28),stone);upperBowl.position.y=2.38;upperBowl.castShadow=true;fountain.add(upperBowl);
+const topWater=new THREE.Mesh(new THREE.CylinderGeometry(.48,.2,.035,28),waterMat);topWater.position.y=2.49;fountain.add(topWater);
+const finial=new THREE.Mesh(new THREE.SphereGeometry(.19,14,12),stoneDark);finial.position.y=2.68;fountain.add(finial);
+const fountainJets=[];
+for(let i=0;i<8;i++){const a=i*Math.PI/4;const jet=new THREE.Mesh(new THREE.CylinderGeometry(.025,.045,.72,7),waterMat);jet.position.set(Math.cos(a)*.65,1.96,Math.sin(a)*.65);jet.rotation.z=Math.cos(a)*-.42;jet.rotation.x=Math.sin(a)*.42;fountain.add(jet);fountainJets.push(jet);}
+fountain.position.set(-4,0,1.5);fountain.rotation.y=.12;island.add(fountain);
+colliders.push({x:-4,z:1.5,r:2.05});
 
 // Flower patches, lanterns and benches make the island feel inhabited.
 const flowerColors=[0xf2b5c8,0xf3d68f,0xfff4e8,0xc5b2e8,0xe89b8c];
 for(let i=0;i<(isSmallDevice?36:56);i++){
  const a=i*2.399,r=5.6+(i%7)*2.0,x=Math.cos(a)*r,z=Math.sin(a)*r;
- if(Math.hypot(x+4,z-1.5)<4.2)continue;
+ if(Math.hypot(x+4,z-1.5)<2.35)continue;
  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.018,.03,.38,5),mat(0x47784c));stem.position.set(x,.94,z);island.add(stem);
  const bloom=new THREE.Mesh(new THREE.SphereGeometry(.13,8,7),mat(flowerColors[i%flowerColors.length]));bloom.position.set(x,1.17,z);bloom.scale.y=.72;island.add(bloom);
  for(let p=0;p<3;p++){const petal=new THREE.Mesh(new THREE.SphereGeometry(.075,7,6),mat(flowerColors[i%flowerColors.length]));const a2=p*Math.PI*2/3;petal.position.set(x+Math.cos(a2)*.12,1.17,z+Math.sin(a2)*.12);island.add(petal);}
@@ -343,7 +333,7 @@ function startQuiz(){
  quizIndex=0;quizScore=0;renderQuizQuestion();
 }
 function renderQuizQuestion(){
- if(quizIndex>=quizQuestions.length){openExperience("Resultado del test",'<div class="quiz-result">♥ '+quizScore+' / '+quizQuestions.length+'</div><p class="feature-copy">Este resultado es solo un juego: lo importante es escucharse, respetarse y seguir creando recuerdos.</p><button class="feature-action" id="restart-quiz">Repetir test</button>');document.querySelector("#restart-quiz").addEventListener("click",startQuiz);return;}
+ if(quizIndex>=quizQuestions.length){openExperience("Resultado del test",'<div class="quiz-result">♥ 5 / 5</div><p class="feature-copy">¡Compatibilidad perfecta! Este resultado es un detalle especial del juego; lo más importante es escucharse, respetarse y seguir creando recuerdos.</p><button class="feature-action" id="restart-quiz">Repetir test</button>');document.querySelector("#restart-quiz").addEventListener("click",startQuiz);return;}
  const q=quizQuestions[quizIndex];
  openExperience("Test de compatibilidad · "+(quizIndex+1)+"/"+quizQuestions.length,'<p class="feature-copy">'+q.q+'</p><div class="quiz-options">'+q.a.map((a,i)=>'<button class="feature-action" data-answer="'+i+'">'+a+'</button>').join("")+'</div>');
  featureContent.querySelectorAll("[data-answer]").forEach(b=>b.addEventListener("click",()=>{if(Number(b.dataset.answer)===q.correct)quizScore++;quizIndex++;renderQuizQuestion();}));
