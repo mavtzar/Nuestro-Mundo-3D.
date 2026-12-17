@@ -17,14 +17,17 @@
 <body>
   <div id="game">
     <div class="topbar">
-      <div class="brand"><span class="brand-dot"></span><div><strong>Nuestro Mundo</strong><small>Un lugar para explorar</small></div></div>
+      <div class="brand"><span class="brand-mark">✦</span><div><strong>Nuestro Mundo</strong><small>UN UNIVERSO HECHO PARA DOS</small></div></div>
       <button id="open-gifts" class="gift-button" type="button">♡ Personalizar regalos</button>
     </div>
     <div class="help" id="help">
-      <strong>Explora la isla</strong>
-      <span>WASD o flechas para moverte · Arrastra para mirar</span>
+      <span class="help-kicker">TU PEQUEÑA AVENTURA</span>
+      <strong>Explora. Descubre. Recuerda.</strong>
+      <span>WASD / flechas para caminar · Arrastra para mirar</span>
       <button id="dismiss-help" aria-label="Cerrar ayuda">×</button>
     </div>
+    <div class="scene-label"><span class="scene-spark">✧</span><span>ISLA DE LOS RECUERDOS</span><i></i><small>Un mundo especial</small></div>
+    <div class="corner-note"><span>✦</span> Cada rincón guarda algo bonito</div>
     <div id="message" role="status"></div>
     <div id="interaction-hint" aria-live="polite">Acércate a un regalo y pulsa E</div>
     <section id="gift-editor" class="gift-editor" aria-hidden="true">
@@ -53,7 +56,7 @@
       <div class="look-hint">Desliza la pantalla para mirar</div>
       <button id="interact-button" type="button">✦ Interactuar</button>
     </div>
-    <div class="footer-note">Tu progreso se guarda en este dispositivo</div>
+    <div class="footer-note"><span class="save-dot"></span> Tus regalos se guardan en este dispositivo</div>
   </div>
   <script type="module" src="game.js"></script>
 </body>
