@@ -1,0 +1,1 @@
+Coloca aquí un archivo de audio MP3 autorizado con el nombre exacto `nuestro-tema.mp3`. Súbelo desde GitHub: Add file → Upload files, dentro de esta carpeta `music/`. El reproductor del juego lo cargará para todos los visitantes. No subas música protegida por derechos de autor si no tienes permiso para compartirla.
