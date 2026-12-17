@@ -98,3 +98,18 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 
 .gift-button:disabled{opacity:.48;cursor:not-allowed;filter:saturate(.55)}
 @media(max-width:640px){.top-actions{flex-wrap:wrap;justify-content:flex-end;max-width:64vw}.music-status{max-width:48vw!important;top:112px!important;right:12px!important}}
+
+/* Reproductor compacto y controles menos invasivos */
+#background-music{display:none}
+.music-button{white-space:nowrap}
+@media(max-width:700px){
+ .topbar{padding:10px 10px;align-items:flex-start}
+ .top-actions{max-width:72vw;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px}
+ .music-button{font-size:8px;padding:8px 9px;max-width:none}
+ .music-status{top:96px!important;left:12px;right:12px!important;max-width:none!important;text-align:center;font-size:9px;padding:4px 8px;border-radius:12px;background:#1d2b3c66;backdrop-filter:blur(8px)}
+ .help{display:none}
+ .scene-label,.corner-note,.crosshair{display:none}
+ .memory-menu{bottom:6px}
+ .mobile-controls{bottom:66px}
+ #interaction-hint{bottom:180px}
+}
