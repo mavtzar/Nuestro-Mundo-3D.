@@ -78,6 +78,22 @@ const door=new THREE.Mesh(new THREE.BoxGeometry(.75,1.35,.08),mat(0x49362e));
 door.position.set(0,.68,1.44); cabin.add(door);
 cabin.position.set(-3,0,2); cabin.rotation.y=.45; island.add(cabin); colliders.push({x:-3,z:2,r:2.35});
 
+// Detalles del entorno: flores, faroles y bancos.
+const flowerColors=[0xf5b6ca,0xf6df9e,0xffffff,0xb9a8e8];
+for(let i=0;i<44;i++){
+ const a=i*2.399,r=5.8+(i%6)*2.1,x=Math.cos(a)*r,z=Math.sin(a)*r;
+ if(Math.hypot(x+3,z-2)<3.5)continue;
+ const flower=new THREE.Group();
+ const stem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.035,.42,5),mat(0x39744f));stem.position.y=.21;flower.add(stem);
+ const bloom=new THREE.Mesh(new THREE.SphereGeometry(.14,7,6),mat(flowerColors[i%flowerColors.length]));bloom.position.y=.45;flower.add(bloom);
+ flower.position.set(x,0,z);island.add(flower);
+}
+function makeLamp(x,z){
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.1,2.1,7),mat(0x51444b));pole.position.set(x,1.05,z);pole.castShadow=true;scene.add(pole);
+ const glow=new THREE.Mesh(new THREE.SphereGeometry(.22,8,7),new THREE.MeshStandardMaterial({color:0xffe7ad,emissive:0xffc86c,emissiveIntensity:1.2}));glow.position.set(x,2.18,z);scene.add(glow);
+}
+[[-5,7],[5,8],[8,-4],[-8,-8]].forEach(p=>makeLamp(p[0],p[1]));
+
 // Avatar único: personaje femenino estilizado.
 const player=new THREE.Group(); scene.add(player);
 const skin=mat(0xf0c6a2), outfit=mat(0x9b5876), hairMat=mat(0x49342f), shoeMat=mat(0x493b46);
