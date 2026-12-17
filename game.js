@@ -89,6 +89,43 @@ const scarf=new THREE.Mesh(new THREE.BoxGeometry(.62,.16,.48),mat(0xe5a45f));
 scarf.position.set(0,1.42,0); player.add(scarf);
 player.position.set(0,0,8);
 
+// Compañera: personaje acompañante que camina cerca del jugador.
+const companion = new THREE.Group();
+const companionBody = new THREE.Mesh(new THREE.CapsuleGeometry(.38,.72,4,7), mat(0xc47d9b));
+companionBody.position.y=.98; companionBody.castShadow=true; companion.add(companionBody);
+const companionHead = new THREE.Mesh(new THREE.SphereGeometry(.32,8,6), mat(0xf1c9ad));
+companionHead.position.y=1.72; companionHead.castShadow=true; companion.add(companionHead);
+const companionHair = new THREE.Mesh(new THREE.SphereGeometry(.34,8,5,0,Math.PI*2,0,Math.PI*.58), mat(0x49342f));
+companionHair.position.y=1.84; companion.add(companionHair);
+const companionRibbon = new THREE.Mesh(new THREE.SphereGeometry(.13,7,5), mat(0xf2c6d7));
+companionRibbon.position.set(.25,2.02,0); companion.add(companionRibbon);
+companion.position.set(2,0,10); scene.add(companion);
+
+// Recuerdos interactivos: acércate y pulsa E para descubrir cada mensaje.
+const memories = [
+ {x:-3,z:2,title:"Nuestro refugio",message:"Este lugar es nuestro pequeño refugio. Aquí siempre habrá espacio para nosotros."},
+ {x:9,z:4,title:"Un jardín de momentos",message:"Como estas flores, los momentos bonitos crecen cuando los cuidamos."},
+ {x:-10,z:-7,title:"Un deseo",message:"Que nunca nos falten razones para descubrir algo nuevo juntos."},
+ {x:3,z:-12,title:"Una promesa",message:"Este mundo es una pequeña forma de guardar todo lo especial."}
+];
+const memoryObjects=[];
+memories.forEach((m,i)=>{
+ const marker=new THREE.Group();
+ const orb=new THREE.Mesh(new THREE.SphereGeometry(.38,10,8),new THREE.MeshStandardMaterial({color:0xffc6dc,emissive:0xc45b8a,emissiveIntensity:.65,roughness:.3}));
+ orb.position.y=1.15; marker.add(orb);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.62,.035,6,24),new THREE.MeshBasicMaterial({color:0xffe4ef,transparent:true,opacity:.8}));
+ ring.rotation.x=Math.PI/2; ring.position.y=.55; marker.add(ring);
+ marker.position.set(m.x,0,m.z); scene.add(marker);
+ memoryObjects.push({marker,data:m,index:i});
+});
+const interactionHint=document.querySelector("#interaction-hint");
+let nearbyMemory=null;
+function interactWithMemory(){
+ if(nearbyMemory){showMessage(nearbyMemory.data.message);return true;}
+ return false;
+}
+
+
 // Collectible crystals
 const crystalMat=new THREE.MeshStandardMaterial({color:0x8ffff0,emissive:0x2ad9bd,emissiveIntensity:.8,roughness:.25,metalness:.25});
 const crystals=[];
@@ -118,7 +155,7 @@ function showMessage(t){
  clearTimeout(messageTimer); messageTimer=setTimeout(()=>el.classList.remove("show"),2200);
 }
 const keys={};
-addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true; if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();});
+addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true; if(e.key.toLowerCase()==="e")interactWithMemory(); if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault();});
 addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
 document.querySelectorAll(".dpad button").forEach(btn=>{
  const k=btn.dataset.key.toLowerCase();
@@ -152,6 +189,16 @@ function animate(){
   desired.normalize(); player.position.addScaledVector(desired,dt*5.2);
   player.rotation.y=Math.atan2(desired.x,desired.z);
  }
+ // La compañera sigue al jugador manteniendo una distancia cómoda.
+ const followTarget=new THREE.Vector3(player.position.x+Math.sin(yaw+1.15)*1.7,0,player.position.z+Math.cos(yaw+1.15)*1.7);
+ const followDelta=followTarget.clone().sub(companion.position); followDelta.y=0;
+ if(followDelta.length()>.12){companion.position.addScaledVector(followDelta,Math.min(1,dt*2.8));companion.rotation.y=Math.atan2(player.position.x-companion.position.x,player.position.z-companion.position.z);}
+ companion.position.y=Math.sin(clock.elapsedTime*3)*.025;
+ // Detecta el recuerdo más cercano para mostrar la indicación.
+ nearbyMemory=null; let nearest=3.0;
+ memoryObjects.forEach((o)=>{o.marker.rotation.y+=dt*.45; o.marker.children[0].position.y=1.15+Math.sin(clock.elapsedTime*2+o.index)*.12; const d=Math.hypot(player.position.x-o.data.x,player.position.z-o.data.z); if(d<nearest){nearest=d;nearbyMemory=o;}});
+ interactionHint.classList.toggle("visible",!!nearbyMemory);
+ if(nearbyMemory) interactionHint.textContent="Pulsa E para descubrir: "+nearbyMemory.data.title;
  const radius=Math.hypot(player.position.x,player.position.z);
  if(radius>19.1){player.position.x*=19.1/radius;player.position.z*=19.1/radius;}
  crystals.forEach((c,i)=>{
