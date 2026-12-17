@@ -263,6 +263,19 @@ function isBlocked(x,z){
 }
 const clock=new THREE.Clock(),forward=new THREE.Vector3(),right=new THREE.Vector3(),move=new THREE.Vector3(),target=new THREE.Vector3(),cameraOffset=new THREE.Vector3();
 
+// Pastel tridimensional en el claro central, con velitas que se pueden apagar.
+const cakeGroup=new THREE.Group();
+const cakeBase=new THREE.Mesh(new THREE.CylinderGeometry(1.02,1.08,.22,32),mat(0xe8c6b8));cakeBase.position.y=.12;cakeGroup.add(cakeBase);
+const cakeBottom=new THREE.Mesh(new THREE.CylinderGeometry(.88,.92,.62,32),mat(0xf0b9c9));cakeBottom.position.y=.52;cakeGroup.add(cakeBottom);
+const cakeTop=new THREE.Mesh(new THREE.CylinderGeometry(.68,.72,.48,32),mat(0xffe5d8));cakeTop.position.y=1.05;cakeGroup.add(cakeTop);
+const cakeIcing=new THREE.Mesh(new THREE.TorusGeometry(.68,.075,8,32),mat(0xffffff));cakeIcing.rotation.x=Math.PI/2;cakeIcing.position.y=1.27;cakeGroup.add(cakeIcing);
+const cakeFlames=[];
+for(let i=0;i<5;i++){
+ const a=i/5*Math.PI*2,x=Math.cos(a)*.4,z=Math.sin(a)*.4;
+ const candle=new THREE.Mesh(new THREE.CylinderGeometry(.045,.05,.34,8),mat([0xc98ca5,0x88a99c,0xd8b777,0xa89bc7,0xe49a8b][i]));candle.position.set(x,1.48,z);cakeGroup.add(candle);
+ const flame=new THREE.Mesh(new THREE.SphereGeometry(.075,8,7),new THREE.MeshBasicMaterial({color:0xffb84d}));flame.scale.set(.72,1.45,.72);flame.position.set(x,1.7,z);cakeGroup.add(flame);cakeFlames.push(flame);
+}
+cakeGroup.position.set(0,.75,-5);scene.add(cakeGroup);colliders.push({x:0,z:-5,r:1.12});
 /* Experiencias inspiradas en la sala de recuerdos: galería, preguntas, retos, cartas, quiz y pastel. */
 const featurePanel=document.querySelector("#experience-panel");
 const featureTitle=document.querySelector("#experience-title");
@@ -323,7 +336,7 @@ document.querySelectorAll("[data-feature]").forEach(btn=>btn.addEventListener("c
   document.querySelector("#letter-text").textContent=letters[letterIndex%letters.length];
   document.querySelector("#next-letter").addEventListener("click",()=>{letterIndex++;document.querySelector("#letter-text").textContent=letters[letterIndex%letters.length];});
  }else if(feature==="quiz"){startQuiz();}
- else if(feature==="cake"){openExperience("Un deseo para nosotros",'<div class="cake-emoji">🎂</div><p class="feature-copy">Pide un deseo y apaga las velitas.</p><button class="feature-action" id="blow-candles">Apagar las velitas ✨</button>');document.querySelector("#blow-candles").addEventListener("click",()=>{document.querySelector(".cake-emoji").textContent="🎂";document.querySelector("#blow-candles").textContent="¡Deseo guardado en el corazón! ♥";});}
+ else if(feature==="cake"){openExperience("Un deseo para nosotros",'<div class="cake-emoji">🎂</div><p class="feature-copy">Pide un deseo y apaga las velitas.</p><button class="feature-action" id="blow-candles">Apagar las velitas ✨</button>');document.querySelector("#blow-candles").addEventListener("click",()=>{cakeFlames.forEach(flame=>flame.visible=false);document.querySelector("#blow-candles").textContent="¡Deseo guardado en el corazón! ♥";showMessage("Un deseo bonito para los dos. ✨");});}
 }));
 function startQuiz(){
  quizIndex=0;quizScore=0;renderQuizQuestion();
