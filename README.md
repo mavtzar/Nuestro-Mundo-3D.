@@ -4,9 +4,11 @@ Un pequeño mundo 3D individual para explorar desde el navegador. No es multijug
 
 ## Contenido
 - Isla low-poly con mar, colinas, árboles, rocas y una cabaña.
-- Personaje en tercera persona.
-- 8 cristales para encontrar.
+- Avatar femenino único en tercera persona.
 - Progreso guardado en el almacenamiento local del navegador.
+- Colisiones con árboles, rocas y cabaña para evitar atravesar objetos.
+- Flores, faroles y detalles decorativos.
+- Cuatro regalos editables desde el botón «Personalizar regalos»; los cambios se guardan en el navegador.
 - Controles táctiles para móviles.
 
 ## Cómo jugar
