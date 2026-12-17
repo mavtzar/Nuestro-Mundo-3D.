@@ -34,6 +34,24 @@
     </div>
     <div class="scene-label"><span class="scene-spark">✧</span><span>ISLA DE LOS RECUERDOS</span><i></i><small>Un mundo especial</small></div>
     <div class="corner-note"><span>✦</span> Cada rincón guarda algo bonito</div>
+    <nav class="memory-menu" aria-label="Experiencias">
+      <button data-feature="gallery">▧ <span>Fotos</span></button>
+      <button data-feature="questions">♡ <span>Preguntas</span></button>
+      <button data-feature="challenges">✧ <span>Retos</span></button>
+      <button data-feature="letters">✉ <span>Cartas</span></button>
+      <button data-feature="quiz">♥ <span>Compatibilidad</span></button>
+      <button data-feature="cake">♨ <span>Pastel</span></button>
+      <button id="dance-toggle">♫ <span>Bailar</span></button>
+    </nav>
+    <section id="experience-panel" class="experience-panel" aria-hidden="true">
+      <div class="experience-card">
+        <button id="close-experience" class="close-gifts" type="button" aria-label="Cerrar">×</button>
+        <p class="eyebrow">NUESTRO PEQUEÑO UNIVERSO</p>
+        <h2 id="experience-title">Un recuerdo para los dos</h2>
+        <div id="experience-content"></div>
+      </div>
+    </section>
+    <input id="photo-files" type="file" accept="image/*" multiple hidden>
     <div id="message" role="status"></div>
     <div id="interaction-hint" aria-live="polite">Acércate a un regalo y pulsa E</div>
     <section id="gift-editor" class="gift-editor" aria-hidden="true">
