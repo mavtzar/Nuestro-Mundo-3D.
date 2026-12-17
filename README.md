@@ -26,3 +26,9 @@ Para una ejecución local más fiable, sirve esta carpeta con cualquier servidor
 - `.gitignore`: exclusiones comunes de archivos locales.
 
 El progreso se guarda en el navegador del dispositivo mediante `localStorage`. Si cambias de navegador o borras sus datos, el progreso puede reiniciarse.
+
+
+## Novedades de la actualización
+- Una compañera acompaña al personaje durante la exploración.
+- Cuatro puntos de recuerdos con mensajes que se descubren al acercarse y pulsar **E**.
+- Indicador contextual para saber cuándo puedes interactuar.
