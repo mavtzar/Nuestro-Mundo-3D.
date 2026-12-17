@@ -102,6 +102,48 @@ for(let i=0;i<(isSmallDevice?36:56);i++){
  const bloom=new THREE.Mesh(new THREE.SphereGeometry(.13,8,7),mat(flowerColors[i%flowerColors.length]));bloom.position.set(x,1.17,z);bloom.scale.y=.72;island.add(bloom);
  for(let p=0;p<3;p++){const petal=new THREE.Mesh(new THREE.SphereGeometry(.075,7,6),mat(flowerColors[i%flowerColors.length]));const a2=p*Math.PI*2/3;petal.position.set(x+Math.cos(a2)*.12,1.17,z+Math.sin(a2)*.12);island.add(petal);}
 }
+// Detalles románticos extra: mariposas animadas, setas, corazones y pequeñas piedras decorativas.
+const butterflies=[];
+const butterflyColors=[0xffb7d5,0xffe29a,0xcbb8ff,0x9fe3d2];
+for(let i=0;i<(isSmallDevice?5:9);i++){
+ const g=new THREE.Group(),wingMat=mat(butterflyColors[i%butterflyColors.length],.5,{emissive:butterflyColors[i%butterflyColors.length],emissiveIntensity:.12});
+ const body=new THREE.Mesh(new THREE.SphereGeometry(.045,7,6),mat(0x57465c));body.scale.set(.65,1,1.8);g.add(body);
+ const wings=[];
+ for(const side of [-1,1]){
+  const wing=new THREE.Mesh(new THREE.SphereGeometry(.14,8,7),wingMat);
+  wing.scale.set(1.25,.18,1.65);wing.position.set(side*.12,.035,0);g.add(wing);wings.push(wing);
+ }
+ const a=i*2.4,r=6.5+(i%4)*2.25;
+ g.position.set(Math.cos(a)*r,1.9+(i%3)*.42,Math.sin(a)*r);
+ island.add(g);butterflies.push({group:g,wings,phase:i*1.7,baseY:g.position.y});
+}
+const mushrooms=[];
+for(let i=0;i<(isSmallDevice?5:9);i++){
+ const g=new THREE.Group(),stem=new THREE.Mesh(new THREE.CylinderGeometry(.09,.12,.3,8),mat(0xfff0d9));
+ stem.position.y=.15;g.add(stem);
+ const cap=new THREE.Mesh(new THREE.SphereGeometry(.23,10,7),mat([0xe88c91,0xdba6c9,0xe7b66e][i%3]));
+ cap.scale.y=.55;cap.position.y=.34;g.add(cap);
+ for(let d=0;d<3;d++){const dot=new THREE.Mesh(new THREE.SphereGeometry(.035,6,5),mat(0xfff6e9));dot.position.set((d-1)*.1,.43,.13);g.add(dot);}
+ const a=i*2.1,r=7+(i%3)*3.1;g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);island.add(g);mushrooms.push(g);
+}
+const heartShape=new THREE.Shape();
+heartShape.moveTo(0,.12);heartShape.bezierCurveTo(-.42,.48,-.72,.05,0,-.42);heartShape.bezierCurveTo(.72,.05,.42,.48,0,.12);
+const heartGeo=new THREE.ShapeGeometry(heartShape);
+const floatingHearts=[];
+for(let i=0;i<7;i++){
+ const heart=new THREE.Mesh(heartGeo,mat([0xf3a9c2,0xf6d1df,0xe8b5d1][i%3],.55,{side:THREE.DoubleSide,emissive:0x4b2035,emissiveIntensity:.08}));
+ heart.scale.setScalar(.28+(i%3)*.07);
+ heart.position.set(-4+Math.cos(i*2.4)*3.2,2.8+(i%3)*.55,1.5+Math.sin(i*2.4)*3.2);
+ heart.lookAt(0,heart.position.y+1,0);island.add(heart);floatingHearts.push({mesh:heart,phase:i*.9,baseY:heart.position.y});
+}
+// Pequeños grupos de flores junto a los bancos y el camino.
+for(const [x,z] of [[4,-3],[6,-3],[-9,-3],[-11,-4],[1,7],[-2,6],[3,4],[-7,5]]){
+ for(let j=0;j<3;j++){
+  const a=j*Math.PI*2/3,px=x+Math.cos(a)*.22,pz=z+Math.sin(a)*.22;
+  const petal=new THREE.Mesh(new THREE.SphereGeometry(.12,7,6),mat(flowerColors[(j+Math.round(x+z)+20)%flowerColors.length]));
+  petal.position.set(px,1.12,pz);petal.scale.y=.72;island.add(petal);
+ }
+}
 function makeLamp(x,z){
  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.065,.1,2.05,8),mat(0x554653));pole.position.set(x,1.02,z);pole.castShadow=true;island.add(pole);
  const cap=new THREE.Mesh(new THREE.ConeGeometry(.28,.3,8),mat(0x554653));cap.position.set(x,2.2,z);island.add(cap);
@@ -401,6 +443,9 @@ document.querySelector("#dance-toggle").addEventListener("click",e=>{
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04),time=clock.elapsedTime;
+ butterflies.forEach((b)=>{b.group.position.y=b.baseY+Math.sin(time*2.2+b.phase)*.18;b.group.position.x+=Math.sin(time*1.2+b.phase)*dt*.12;b.wings.forEach((w,i)=>{w.rotation.z=Math.sin(time*13+b.phase+i)*.62*(i===0?-1:1);});});
+ floatingHearts.forEach((h)=>{h.mesh.position.y=h.baseY+Math.sin(time*1.35+h.phase)*.16;h.mesh.rotation.y=Math.sin(time*.7+h.phase)*.18;});
+ mushrooms.forEach((m,i)=>{m.rotation.y=Math.sin(time*.35+i)*.04;});
  const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
  const side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);
  forward.set(-Math.sin(yaw),0,-Math.cos(yaw));right.set(Math.cos(yaw),0,-Math.sin(yaw));
