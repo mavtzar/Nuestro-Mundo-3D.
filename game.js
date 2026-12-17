@@ -100,7 +100,7 @@ player.position.set(0,0,8);
 
 // Recuerdos interactivos: acércate y pulsa E para descubrir cada mensaje.
 const defaultGifts = [
- {x:-3,z:2,title:"Nuestro refugio",message:"Este lugar es nuestro pequeño refugio. Aquí siempre habrá espacio para nosotros."},
+ {x:-7,z:3,title:"Nuestro refugio",message:"Este lugar es nuestro pequeño refugio. Aquí siempre habrá espacio para nosotros."},
  {x:9,z:4,title:"Un jardín de momentos",message:"Como estas flores, los momentos bonitos crecen cuando los cuidamos."},
  {x:-10,z:-7,title:"Un deseo",message:"Que nunca nos falten razones para descubrir algo nuevo juntos."},
  {x:3,z:-12,title:"Una promesa",message:"Este mundo es una pequeña forma de guardar todo lo especial."}
@@ -150,28 +150,6 @@ document.querySelector("#save-gift").addEventListener("click",()=>{
 editor.addEventListener("click",e=>{if(e.target===editor)closeGiftEditor();});
 document.querySelector("#interact-button").addEventListener("click",interactWithMemory);
 
-
-// Collectible crystals
-const crystalMat=new THREE.MeshStandardMaterial({color:0x8ffff0,emissive:0x2ad9bd,emissiveIntensity:.8,roughness:.25,metalness:.25});
-const crystals=[];
-for(let i=0;i<8;i++){
-  const a=i/8*Math.PI*2+.35, r=7.5+(i%3)*3.2;
-  const group=new THREE.Group();
-  const gem=new THREE.Mesh(new THREE.OctahedronGeometry(.58,0),crystalMat);
-  gem.scale.set(.72,1.35,.72); gem.castShadow=true; group.add(gem);
-  const halo=new THREE.Mesh(new THREE.TorusGeometry(.72,.035,6,20),new THREE.MeshBasicMaterial({color:0xbafff0,transparent:true,opacity:.65}));
-  halo.rotation.x=Math.PI/2; halo.position.y=-.38; group.add(halo);
-  group.position.set(Math.cos(a)*r,.95,Math.sin(a)*r);
-  scene.add(group); crystals.push({group,active:true});
-}
-
-const saved=JSON.parse(localStorage.getItem("nuestro-mundo-crystals")||"[]");
-let found=new Set(saved.filter(n=>Number.isInteger(n)&&n>=0&&n<8));
-crystals.forEach((c,i)=>{if(found.has(i)){c.active=false;c.group.visible=false;}});
-const countEl=document.querySelector("#crystal-count");
-const fill=document.querySelector("#progress-fill");
-function updateCount(){countEl.textContent=found.size;fill.style.width=(found.size/8*100)+"%";}
-updateCount();
 
 let yaw=0, pitch=.24, dragging=false, lastX=0,lastY=0;
 let messageTimer;
