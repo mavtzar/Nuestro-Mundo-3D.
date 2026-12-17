@@ -376,9 +376,10 @@ function animate(){
   if(!isBlocked(player.position.x,nz))player.position.z=nz;
   player.rotation.y=Math.atan2(move.x,move.z);
  }
- player.position.y=.75+(walking?Math.abs(Math.sin(time*10))*.035:0);
- arms.forEach((arm,i)=>{arm.rotation.x=walking?Math.sin(time*9+i*Math.PI)*.48:0;});
- legs.forEach((leg,i)=>{leg.rotation.x=walking?Math.sin(time*9+i*Math.PI)*.5:0;});
+ player.position.y=.75+(walking?Math.abs(Math.sin(time*10))*.035:dancing?Math.abs(Math.sin(time*5))*.07:0);
+ if(dancing&&!walking)player.rotation.y+=Math.sin(time*2.2)*dt*.9;
+ arms.forEach((arm,i)=>{arm.rotation.x=walking?Math.sin(time*9+i*Math.PI)*.48:dancing?Math.sin(time*5+i*Math.PI)*.8:0;});
+ legs.forEach((leg,i)=>{leg.rotation.x=walking?Math.sin(time*9+i*Math.PI)*.5:dancing?Math.sin(time*5+i*Math.PI)*.35:0;});
  nearbyMemory=null;let nearest=2.25;
  memoryObjects.forEach(o=>{o.marker.rotation.y+=dt*.16;o.marker.children[1].position.y=.62+Math.sin(time*2+o.index)*.035;const d=Math.hypot(player.position.x-o.data.x,player.position.z-o.data.z);if(d<nearest){nearest=d;nearbyMemory=o;}});
  interactionHint.classList.toggle("visible",!!nearbyMemory);
