@@ -278,7 +278,7 @@ musicAudio.controls=false;
 musicAudio.loop=true;
 musicAudio.preload="metadata";
 musicAudio.volume=.78;
-musicAudio.src=new URL("./music/nuestro-tema.mp3",import.meta.url).href;
+musicAudio.src=new URL("./music/EUPHORIA - BTS (JUNGKOOK) [Traducida al Español](MP3_160K).mp3",import.meta.url).href;
 musicAudio.load();
 
 playMusicButton.disabled=true;
