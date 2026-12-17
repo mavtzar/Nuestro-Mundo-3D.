@@ -44,3 +44,19 @@ canvas { display:block; width:100%; height:100%; touch-action:none; }
 @media(max-width:700px) { #interaction-hint { bottom:150px; width:max-content; max-width:calc(100% - 32px); font-size:11px; } }
 
 @media(max-width:700px){#interact-button{position:absolute;right:18px;bottom:62px;pointer-events:auto;border:1px solid #ffe4ef88;border-radius:22px;padding:11px 15px;background:#6d365dcc;color:#fff;font-weight:650;font-size:12px;touch-action:manipulation;display:none}#interact-button.visible{display:block}}
+
+
+/* Panel de personalización */
+.gift-button{pointer-events:auto;border:1px solid #f8d8e7aa;border-radius:24px;padding:10px 15px;background:rgba(91,48,70,.78);color:#fff4f8;font-weight:650;font-size:12px;cursor:pointer;backdrop-filter:blur(8px)}
+.gift-editor{position:absolute;z-index:10;inset:0;background:rgba(9,20,30,.62);display:none;align-items:center;justify-content:center;padding:18px;backdrop-filter:blur(7px)}
+.gift-editor.open{display:flex}
+.gift-card{position:relative;width:min(430px,100%);padding:27px;border-radius:22px;background:linear-gradient(145deg,#fff8f0,#f8e7ed);color:#543c49;box-shadow:0 24px 80px #06152288}
+.gift-card h2{font-family:Georgia,serif;font-size:27px;font-weight:500;margin:5px 0 20px}
+.gift-card .eyebrow{font-size:10px;letter-spacing:.18em;color:#a66d84;font-weight:700}
+.gift-card label{display:block;font-size:12px;font-weight:700;margin:13px 0 6px}
+.gift-card input,.gift-card textarea,.gift-card select{width:100%;border:1px solid #e5cbd6;border-radius:10px;background:#fffdfb;color:#513c47;padding:11px;font:inherit;font-size:13px;outline-color:#b87994}
+.gift-card textarea{resize:vertical}
+.close-gifts{position:absolute;right:16px;top:12px;border:0;background:transparent;color:#765563;font-size:27px;cursor:pointer}
+.save-gift{width:100%;margin-top:16px;border:0;border-radius:12px;padding:12px;background:#85536b;color:white;font-weight:700;cursor:pointer}
+#gift-status{font-size:11px;opacity:.72;margin:12px 0 0}
+@media(max-width:700px){.topbar{align-items:flex-start}.gift-button{font-size:10px;padding:9px 11px}.gift-card{padding:23px 19px}.gift-card h2{font-size:23px}}
