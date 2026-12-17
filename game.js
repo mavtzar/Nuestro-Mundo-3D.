@@ -361,6 +361,28 @@ musicAudio.addEventListener("error",()=>{
  playMusicButton.textContent="▶ Reproducir";
  musicStatus.textContent="El navegador no pudo leer este audio. Prueba otro MP3 o M4A.";
 });
+const sharedSongButton=document.querySelector("#shared-song-toggle");
+const sharedSongPanel=document.querySelector("#shared-song-panel");
+const sharedSongFrame=document.querySelector("#shared-song-frame");
+const SHARED_SONG_EMBED="https://www.youtube-nocookie.com/embed/MwrAE1hFNWo?autoplay=1&controls=1&playsinline=1&rel=0";
+let sharedSongPlaying=false;
+sharedSongButton.addEventListener("click",()=>{
+ if(!sharedSongPlaying){
+  sharedSongPanel.hidden=false;
+  sharedSongFrame.src=SHARED_SONG_EMBED;
+  sharedSongButton.textContent="Ⅱ Pausar canción";
+  sharedSongButton.setAttribute("aria-expanded","true");
+  musicStatus.textContent="♫ Nuestra canción · Si no inicia, pulsa reproducir en el video.";
+  sharedSongPlaying=true;
+ }else{
+  sharedSongFrame.src="";
+  sharedSongPanel.hidden=true;
+  sharedSongButton.textContent="♫ Nuestra canción";
+  sharedSongButton.setAttribute("aria-expanded","false");
+  musicStatus.textContent="Canción pausada.";
+  sharedSongPlaying=false;
+ }
+});
 loadSavedMusic();
 let nearbyMemory=null;
 function showMessage(message){
