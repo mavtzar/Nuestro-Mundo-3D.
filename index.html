@@ -18,7 +18,13 @@
   <div id="game">
     <div class="topbar">
       <div class="brand"><span class="brand-mark">✦</span><div><strong>Nuestro Mundo</strong><small>UN UNIVERSO HECHO PARA DOS</small></div></div>
-      <button id="open-gifts" class="gift-button" type="button">♡ Personalizar regalos</button>
+      <div class="top-actions">
+        <button id="choose-music" class="gift-button music-button" type="button">♫ Elegir canción</button>
+        <button id="open-gifts" class="gift-button" type="button">♡ Personalizar regalos</button>
+      </div>
+      <input id="music-file" type="file" accept="audio/*" hidden>
+      <audio id="background-music" controls loop preload="none"></audio>
+      <span id="music-status" class="music-status">Elige una canción de tu dispositivo</span>
     </div>
     <div class="help" id="help">
       <span class="help-kicker">TU PEQUEÑA AVENTURA</span>
