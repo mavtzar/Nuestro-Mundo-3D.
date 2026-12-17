@@ -1,0 +1,38 @@
+* { box-sizing: border-box; }
+html, body { width:100%; height:100%; margin:0; overflow:hidden; background:#102a43; font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif; color:#fff; }
+#game { position:relative; width:100%; height:100%; }
+canvas { display:block; width:100%; height:100%; touch-action:none; }
+.topbar { position:absolute; z-index:2; top:0; left:0; right:0; display:flex; justify-content:space-between; align-items:center; padding:18px 22px; pointer-events:none; background:linear-gradient(180deg,rgba(5,20,35,.62),transparent); }
+.brand { display:flex; align-items:center; gap:10px; text-shadow:0 2px 8px #123; }
+.brand-dot { width:12px; height:12px; border-radius:50%; background:#a6f0dc; box-shadow:0 0 16px #a6f0dc; }
+.brand strong { display:block; font-size:15px; letter-spacing:.04em; }
+.brand small { display:block; opacity:.72; font-size:11px; margin-top:2px; }
+.progress { display:flex; align-items:center; gap:5px; font-size:12px; font-weight:650; background:rgba(9,34,48,.52); border:1px solid rgba(255,255,255,.18); border-radius:30px; padding:9px 13px; backdrop-filter:blur(8px); }
+.progress #crystal-count { color:#b7ffe8; font-size:15px; }
+.slash { opacity:.55; }
+.progress-track { width:55px; height:4px; background:rgba(255,255,255,.2); border-radius:9px; overflow:hidden; margin-left:5px; }
+.progress-track i { display:block; height:100%; width:0; background:#a6f0dc; transition:width .25s; }
+.help { position:absolute; z-index:2; top:82px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:12px; padding:10px 14px; border-radius:12px; background:rgba(8,29,42,.62); border:1px solid rgba(255,255,255,.18); backdrop-filter:blur(8px); white-space:nowrap; font-size:12px; box-shadow:0 8px 30px #071a2a33; }
+.help strong { color:#c5ffeb; }
+.help span { opacity:.82; }
+.help button { border:0; background:transparent; color:white; font-size:20px; cursor:pointer; padding:0 2px; }
+#message { position:absolute; z-index:3; top:25%; left:50%; transform:translate(-50%,-10px); opacity:0; padding:11px 18px; border-radius:30px; background:rgba(7,32,44,.82); border:1px solid rgba(183,255,232,.45); color:#d9fff1; font-size:13px; transition:.25s; pointer-events:none; text-align:center; }
+#message.show { opacity:1; transform:translate(-50%,0); }
+.crosshair { position:absolute; left:50%; top:50%; width:5px; height:5px; border-radius:50%; background:rgba(255,255,255,.6); box-shadow:0 0 5px #123; pointer-events:none; }
+.footer-note { position:absolute; right:18px; bottom:14px; z-index:2; font-size:10px; opacity:.65; text-shadow:0 1px 4px #123; }
+.mobile-controls { display:none; }
+@media (max-width:700px) {
+ .topbar { padding:13px 12px; }
+ .brand strong { font-size:13px; }
+ .brand small { font-size:10px; }
+ .progress { font-size:10px; padding:8px 10px; }
+ .progress-track { width:32px; }
+ .help { top:68px; width:calc(100% - 24px); white-space:normal; justify-content:center; gap:7px; font-size:10px; padding:9px 10px; }
+ .help strong { display:none; }
+ .mobile-controls { display:block; position:absolute; z-index:3; inset:auto 0 24px 0; pointer-events:none; }
+ .dpad { position:absolute; left:18px; bottom:0; width:132px; height:112px; pointer-events:auto; }
+ .dpad button { position:absolute; width:39px; height:39px; border:1px solid #ffffff55; border-radius:12px; color:white; background:#092d40a8; font-size:15px; touch-action:none; }
+ .dpad .up { left:46px; top:0; } .dpad .left { left:4px; top:42px; } .dpad .down { left:46px; top:42px; } .dpad .right { left:88px; top:42px; }
+ .look-hint { position:absolute; right:15px; bottom:20px; font-size:10px; opacity:.65; }
+ .footer-note { right:12px; bottom:8px; font-size:9px; }
+}
