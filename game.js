@@ -273,68 +273,94 @@ const musicInput=document.querySelector("#music-file"), musicAudio=document.quer
 const musicStatus=document.querySelector("#music-status"),saveMusicButton=document.querySelector("#save-music"),playMusicButton=document.querySelector("#play-music");
 let musicObjectUrl=null,pendingMusicFile=null;
 const MUSIC_DB="nuestro-mundo-media",MUSIC_STORE="audio",MUSIC_KEY="selected-song";
+musicAudio.controls=true;
+musicAudio.loop=true;
+musicAudio.preload="auto";
+musicAudio.volume=.85;
 function openMusicDB(){
  return new Promise((resolve,reject)=>{
   const request=indexedDB.open(MUSIC_DB,1);
   request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(MUSIC_STORE))db.createObjectStore(MUSIC_STORE);};
-  request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error||new Error("No se pudo abrir la base de datos."));
  });
 }
 async function saveMusicFile(file){
  const db=await openMusicDB();
- await new Promise((resolve,reject)=>{
-  const tx=db.transaction(MUSIC_STORE,"readwrite");
-  tx.objectStore(MUSIC_STORE).put({blob:file,name:file.name,type:file.type},MUSIC_KEY);
-  tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
- });
- db.close();
+ try{
+  await new Promise((resolve,reject)=>{
+   const tx=db.transaction(MUSIC_STORE,"readwrite");
+   tx.objectStore(MUSIC_STORE).put({blob:file,name:file.name,type:file.type||"audio/mpeg"},MUSIC_KEY);
+   tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error("Guardado cancelado."));
+  });
+ }finally{db.close();}
 }
 async function loadSavedMusic(){
  try{
   const db=await openMusicDB();
-  const saved=await new Promise((resolve,reject)=>{
-   const tx=db.transaction(MUSIC_STORE,"readonly"),request=tx.objectStore(MUSIC_STORE).get(MUSIC_KEY);
-   request.onsuccess=()=>resolve(request.result||null);request.onerror=()=>reject(request.error);
-  });
-  db.close();
+  let saved;
+  try{
+   saved=await new Promise((resolve,reject)=>{
+    const tx=db.transaction(MUSIC_STORE,"readonly"),request=tx.objectStore(MUSIC_STORE).get(MUSIC_KEY);
+    request.onsuccess=()=>resolve(request.result||null);
+    request.onerror=()=>reject(request.error);
+   });
+  }finally{db.close();}
   if(saved?.blob){
    if(musicObjectUrl)URL.revokeObjectURL(musicObjectUrl);
-   musicObjectUrl=URL.createObjectURL(saved.blob);musicAudio.src=musicObjectUrl;musicAudio.load();
-   musicStatus.textContent="♫ Canción lista: "+saved.name+" · Pulsa Reproducir";
+   musicObjectUrl=URL.createObjectURL(saved.blob);
+   musicAudio.pause();musicAudio.src=musicObjectUrl;musicAudio.load();
+   musicStatus.textContent="♫ Canción lista: "+saved.name+" · Toca Reproducir";
    playMusicButton.disabled=false;
   }else{musicStatus.textContent="Elige y guarda una canción en este dispositivo.";}
- }catch(error){musicStatus.textContent="No se pudo recuperar la canción guardada.";}
+ }catch(error){musicStatus.textContent="No se pudo recuperar la canción guardada. Vuelve a seleccionarla.";}
 }
 document.querySelector("#choose-music").addEventListener("click",()=>musicInput.click());
 musicInput.addEventListener("change",()=>{
  const file=musicInput.files?.[0];if(!file)return;
- if(!file.type.startsWith("audio/")){musicStatus.textContent="Ese archivo no parece ser audio.";return;}
- pendingMusicFile=file;musicStatus.textContent="Seleccionada: "+file.name+" · Ahora pulsa Guardar";
+ if(!file.type.startsWith("audio/")&&!/\\.(mp3|m4a|aac|ogg|wav|opus)$/i.test(file.name)){
+  musicStatus.textContent="Ese archivo no parece ser audio.";return;
+ }
+ pendingMusicFile=file;musicStatus.textContent="Seleccionada: "+file.name+" · Pulsa Guardar";
  saveMusicButton.disabled=false;
 });
 saveMusicButton.addEventListener("click",async()=>{
  if(!pendingMusicFile){musicStatus.textContent="Primero elige una canción.";return;}
- const file=pendingMusicFile;musicStatus.textContent="Guardando canción…";
+ const file=pendingMusicFile;saveMusicButton.disabled=true;musicStatus.textContent="Guardando canción…";
  try{
   await saveMusicFile(file);
   if(musicObjectUrl)URL.revokeObjectURL(musicObjectUrl);
-  musicObjectUrl=URL.createObjectURL(file);musicAudio.src=musicObjectUrl;musicAudio.load();
-  pendingMusicFile=null;musicInput.value="";saveMusicButton.disabled=true;playMusicButton.disabled=false;
-  musicStatus.textContent="Canción guardada en este navegador: "+file.name;
-  try{await musicAudio.play();playMusicButton.textContent="Ⅱ Pausar";musicStatus.textContent="♪ Reproduciendo: "+file.name;}
-  catch{musicStatus.textContent="Canción guardada. Pulsa Reproducir para escucharla.";}
- }catch(error){musicStatus.textContent="No se pudo guardar; revisa el espacio disponible del navegador.";}
+  musicObjectUrl=URL.createObjectURL(file);
+  musicAudio.pause();musicAudio.src=musicObjectUrl;musicAudio.load();
+  pendingMusicFile=null;musicInput.value="";playMusicButton.disabled=false;
+  musicStatus.textContent="Canción guardada: "+file.name+" · Ahora toca Reproducir";
+ }catch(error){
+  saveMusicButton.disabled=false;
+  musicStatus.textContent="No se pudo guardar el audio. Prueba con un MP3 más pequeño.";
+ }
 });
 playMusicButton.addEventListener("click",async()=>{
  if(!musicAudio.src){musicStatus.textContent="Primero elige y guarda una canción.";return;}
  try{
-  if(musicAudio.paused){await musicAudio.play();playMusicButton.textContent="Ⅱ Pausar";musicStatus.textContent="♪ Música en reproducción";}
-  else{musicAudio.pause();playMusicButton.textContent="▶ Reproducir";musicStatus.textContent="Música en pausa";}
- }catch(error){musicStatus.textContent="El navegador no pudo reproducir este archivo. Vuelve a elegirlo en MP3 o M4A.";}
+  musicAudio.muted=false;musicAudio.volume=.85;
+  if(musicAudio.paused){
+   if(musicAudio.readyState===0)musicAudio.load();
+   await musicAudio.play();
+  }else musicAudio.pause();
+ }catch(error){
+  musicStatus.textContent=error?.name==="NotAllowedError"
+   ?"El navegador bloqueó el sonido. Toca Reproducir otra vez y comprueba el volumen del teléfono."
+   :"No se pudo reproducir este audio. Vuelve a elegirlo en MP3 o M4A.";
+ }
 });
-musicAudio.addEventListener("play",()=>{playMusicButton.textContent="Ⅱ Pausar";});
+musicAudio.addEventListener("play",()=>{playMusicButton.textContent="Ⅱ Pausar";musicStatus.textContent="♪ Música en reproducción";});
 musicAudio.addEventListener("pause",()=>{playMusicButton.textContent="▶ Reproducir";});
-musicAudio.addEventListener("error",()=>{musicStatus.textContent="No se pudo leer el audio. Prueba con un archivo MP3 o M4A."});
+musicAudio.addEventListener("ended",()=>{playMusicButton.textContent="▶ Reproducir";});
+musicAudio.addEventListener("canplay",()=>{if(musicAudio.src)playMusicButton.disabled=false;});
+musicAudio.addEventListener("error",()=>{
+ playMusicButton.textContent="▶ Reproducir";
+ musicStatus.textContent="El navegador no pudo leer este audio. Prueba otro MP3 o M4A.";
+});
 loadSavedMusic();
 let nearbyMemory=null;
 function showMessage(message){
