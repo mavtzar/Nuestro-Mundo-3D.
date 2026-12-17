@@ -29,6 +29,17 @@ scene.add(sun);
 const mat = (color, roughness=0.88, extra={}) => new THREE.MeshStandardMaterial({color, roughness, ...extra});
 const grass = mat(0x79aa79), sand = mat(0xe4cda2), darkWood = mat(0x65483d);
 const colliders = [];
+// Senderos estrechos desde el punto de inicio hacia los cuatro regalos.
+const giftPaths=[[0,8,8,3],[0,8,10,-8],[0,8,-11,-8],[0,8,4,-13]];
+function isOnGiftPath(x,z){
+ for(const [ax,az,bx,bz] of giftPaths){
+  const dx=bx-ax,dz=bz-az,len=dx*dx+dz*dz;
+  const t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/len));
+  const px=ax+t*dx,pz=az+t*dz;
+  if((x-px)*(x-px)+(z-pz)*(z-pz)<1.35*1.35)return true;
+ }
+ return false;
+}
 const water = new THREE.Mesh(new THREE.CircleGeometry(90, 96), mat(0x438fa7,.3,{metalness:.08}));
 water.rotation.x = -Math.PI/2; water.position.y = -1.5; scene.add(water);
 
@@ -64,13 +75,13 @@ function makeTree(x,z,s=1,variant=0){
 }
 for(let i=0;i<(isSmallDevice?17:24);i++){
  const a=i*2.399, r=8.3+(i%5)*2.1, x=Math.cos(a)*r,z=Math.sin(a)*r;
- if(Math.hypot(x+4,z-1.5)>4.8 && Math.hypot(x,z-8)>3.2 && !(x>-5.2&&x<2.2&&z>1&&z<10)) makeTree(x,z,.78+(i%4)*.11,i);
+ if(Math.hypot(x+4,z-1.5)>4.8 && Math.hypot(x,z-8)>3.2 && !isOnGiftPath(x,z)) makeTree(x,z,.78+(i%4)*.11,i);
 }
 
 // Rock clusters.
 for(let i=0;i<13;i++){
  const a=i*2.17,r=7.5+(i%4)*3.05,x=Math.cos(a)*r,z=Math.sin(a)*r;
- if(x>-5.2&&x<2.2&&z>1&&z<10)continue;
+ if(isOnGiftPath(x,z))continue;
  const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.48+(i%3)*.2,1),mat(0x899394));
  rock.position.set(x,.95,z);rock.rotation.set(i*.3,i*.8,i*.2);rock.scale.y=.7;
  rock.castShadow=true;island.add(rock);colliders.push({x,z,r:.95});
@@ -98,7 +109,7 @@ colliders.push({x:-4,z:1.5,r:2.05});
 const flowerColors=[0xf2b5c8,0xf3d68f,0xfff4e8,0xc5b2e8,0xe89b8c];
 for(let i=0;i<(isSmallDevice?36:56);i++){
  const a=i*2.399,r=5.6+(i%7)*2.0,x=Math.cos(a)*r,z=Math.sin(a)*r;
- if(Math.hypot(x+4,z-1.5)<2.35 || (x>-5.2&&x<2.2&&z>1&&z<10))continue;
+ if(Math.hypot(x+4,z-1.5)<2.35 || isOnGiftPath(x,z))continue;
  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.018,.03,.38,5),mat(0x47784c));stem.position.set(x,.94,z);island.add(stem);
  const bloom=new THREE.Mesh(new THREE.SphereGeometry(.13,8,7),mat(flowerColors[i%flowerColors.length]));bloom.position.set(x,1.17,z);bloom.scale.y=.72;island.add(bloom);
  for(let p=0;p<3;p++){const petal=new THREE.Mesh(new THREE.SphereGeometry(.075,7,6),mat(flowerColors[i%flowerColors.length]));const a2=p*Math.PI*2/3;petal.position.set(x+Math.cos(a2)*.12,1.17,z+Math.sin(a2)*.12);island.add(petal);}
@@ -125,7 +136,7 @@ for(let i=0;i<(isSmallDevice?5:9);i++){
  const cap=new THREE.Mesh(new THREE.SphereGeometry(.23,10,7),mat([0xe88c91,0xdba6c9,0xe7b66e][i%3]));
  cap.scale.y=.55;cap.position.y=.34;g.add(cap);
  for(let d=0;d<3;d++){const dot=new THREE.Mesh(new THREE.SphereGeometry(.035,6,5),mat(0xfff6e9));dot.position.set((d-1)*.1,.43,.13);g.add(dot);}
- const a=i*2.1,r=7+(i%3)*3.1,mx=Math.cos(a)*r,mz=Math.sin(a)*r;if(mx>-5.2&&mx<2.2&&mz>1&&mz<10)continue;g.position.set(mx,0,mz);island.add(g);mushrooms.push(g);
+ const a=i*2.1,r=7+(i%3)*3.1,mx=Math.cos(a)*r,mz=Math.sin(a)*r;if(isOnGiftPath(mx,mz))continue;g.position.set(mx,0,mz);island.add(g);mushrooms.push(g);
 }
 const heartShape=new THREE.Shape();
 heartShape.moveTo(0,.12);heartShape.bezierCurveTo(-.42,.48,-.72,.05,0,-.42);heartShape.bezierCurveTo(.72,.05,.42,.48,0,.12);
@@ -139,7 +150,7 @@ for(let i=0;i<7;i++){
 }
 // Pequeños grupos de flores junto a los bancos y el camino.
 for(const [x,z] of [[4,-3],[6,-3],[-9,-3],[-11,-4],[1,7],[-2,6],[3,4],[-7,5]]){
- if(x>-5.2&&x<2.2&&z>1&&z<10)continue;
+ if(isOnGiftPath(x,z))continue;
  for(let j=0;j<3;j++){
   const a=j*Math.PI*2/3,px=x+Math.cos(a)*.22,pz=z+Math.sin(a)*.22;
   const petal=new THREE.Mesh(new THREE.SphereGeometry(.12,7,6),mat(flowerColors[(j+Math.round(x+z)+20)%flowerColors.length]));
@@ -450,8 +461,6 @@ document.querySelector("#dance-toggle").addEventListener("click",e=>{
  if(dancing)showMessage("¡Que suene nuestra canción! ♫");else showMessage("Guardemos este baile como otro recuerdo.");
 });
 
-function animate(){
- requestAnimationFrame(animate);
 // Luciérnagas luminosas decorativas que flotan sin ocupar el camino.
 const fireflies=[];
 for(let i=0;i<(isSmallDevice?7:12);i++){
@@ -460,6 +469,8 @@ for(let i=0;i<(isSmallDevice?7:12);i++){
  const a=i*2.399,r=14+(i%4)*1.3;group.position.set(Math.cos(a)*r,1.5+(i%4)*.55,Math.sin(a)*r);
  island.add(group);fireflies.push({group,phase:i*1.3,baseY:group.position.y});
 }
+function animate(){
+ requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04),time=clock.elapsedTime;
  fireflies.forEach(f=>{f.group.position.y=f.baseY+Math.sin(time*1.6+f.phase)*.3;f.group.position.x+=Math.sin(time*.7+f.phase)*dt*.1;});
  butterflies.forEach((b)=>{b.group.position.y=b.baseY+Math.sin(time*2.2+b.phase)*.18;b.group.position.x+=Math.sin(time*1.2+b.phase)*dt*.12;b.wings.forEach((w,i)=>{w.rotation.z=Math.sin(time*13+b.phase+i)*.62*(i===0?-1:1);});});
