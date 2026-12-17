@@ -70,7 +70,7 @@ for(let i=0;i<24;i++){
 for(let i=0;i<13;i++){
  const a=i*2.17,r=7.5+(i%4)*3.05,x=Math.cos(a)*r,z=Math.sin(a)*r;
  const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.48+(i%3)*.2,1),mat(0x899394));
- rock.position.set(x,.12,z);rock.rotation.set(i*.3,i*.8,i*.2);rock.scale.y=.7;
+ rock.position.set(x,.95,z);rock.rotation.set(i*.3,i*.8,i*.2);rock.scale.y=.7;
  rock.castShadow=true;island.add(rock);colliders.push({x,z,r:.95});
 }
 
@@ -80,25 +80,25 @@ const wallMat=mat(0xf0d9bd), trim=mat(0x8c5c50), roofMat=mat(0x684c5b), glass=ma
 const body=new THREE.Mesh(new THREE.BoxGeometry(3.65,2.65,3.25),wallMat);
 body.position.y=1.38;body.castShadow=true;body.receiveShadow=true;house.add(body);
 const frontZ=1.64;
-const door=new THREE.Mesh(new THREE.BoxGeometry(.78,1.55,.12),darkWood);door.position.set(0,.79,frontZ+.035);house.add(door);
-const doorFrame=new THREE.Mesh(new THREE.BoxGeometry(.96,1.72,.1),trim);doorFrame.position.set(0,.85,frontZ-.04);house.add(doorFrame);
-const doorPanel=new THREE.Mesh(new THREE.BoxGeometry(.7,1.43,.035),darkWood);doorPanel.position.set(0,.79,frontZ+.11);house.add(doorPanel);
-const knob=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),mat(0xe9c47d,.3,{metalness:.6}));knob.position.set(.25,.78,frontZ+.15);house.add(knob);
+const door=new THREE.Mesh(new THREE.BoxGeometry(.78,1.55,.12),darkWood);door.position.set(0,1.48,frontZ+.035);house.add(door);
+const doorFrame=new THREE.Mesh(new THREE.BoxGeometry(.96,1.72,.1),trim);doorFrame.position.set(0,1.48,frontZ-.04);house.add(doorFrame);
+const doorPanel=new THREE.Mesh(new THREE.BoxGeometry(.7,1.43,.035),darkWood);doorPanel.position.set(0,1.48,frontZ+.11);house.add(doorPanel);
+const knob=new THREE.Mesh(new THREE.SphereGeometry(.055,10,8),mat(0xe9c47d,.3,{metalness:.6}));knob.position.set(.25,1.45,frontZ+.15);house.add(knob);
 for(const x of [-1.13,1.13]){
  const frame=new THREE.Mesh(new THREE.BoxGeometry(.78,.88,.13),trim);frame.position.set(x,1.62,frontZ+.025);house.add(frame);
  const pane=new THREE.Mesh(new THREE.BoxGeometry(.62,.72,.06),glass);pane.position.set(x,1.62,frontZ+.11);house.add(pane);
  const crossV=new THREE.Mesh(new THREE.BoxGeometry(.045,.76,.07),mat(0xffe6c8));crossV.position.set(x,1.62,frontZ+.15);house.add(crossV);
  const crossH=new THREE.Mesh(new THREE.BoxGeometry(.68,.045,.07),mat(0xffe6c8));crossH.position.set(x,1.62,frontZ+.15);house.add(crossH);
 }
-const roofLeft=new THREE.Mesh(new THREE.BoxGeometry(2.35,.22,3.85),roofMat);roofLeft.position.set(-.91,2.95,0);roofLeft.rotation.z=-.58;roofLeft.castShadow=true;house.add(roofLeft);
-const roofRight=new THREE.Mesh(new THREE.BoxGeometry(2.35,.22,3.85),roofMat);roofRight.position.set(.91,2.95,0);roofRight.rotation.z=.58;roofRight.castShadow=true;house.add(roofRight);
+const roofLeft=new THREE.Mesh(new THREE.BoxGeometry(2.35,.22,3.85),roofMat);roofLeft.position.set(-.91,2.95,0);roofLeft.rotation.z=.58;roofLeft.castShadow=true;house.add(roofLeft);
+const roofRight=new THREE.Mesh(new THREE.BoxGeometry(2.35,.22,3.85),roofMat);roofRight.position.set(.91,2.95,0);roofRight.rotation.z=-.58;roofRight.castShadow=true;house.add(roofRight);
 const chimney=new THREE.Mesh(new THREE.BoxGeometry(.48,1.45,.52),mat(0xb87968));chimney.position.set(1.12,3.35,-.72);chimney.castShadow=true;house.add(chimney);
 const chimneyCap=new THREE.Mesh(new THREE.BoxGeometry(.62,.14,.65),trim);chimneyCap.position.set(1.12,4.1,-.72);house.add(chimneyCap);
-const porch=new THREE.Mesh(new THREE.BoxGeometry(2.55,.2,1.2),mat(0xb98262));porch.position.set(0,.28,2.1);porch.castShadow=true;house.add(porch);
+const porch=new THREE.Mesh(new THREE.BoxGeometry(2.55,.2,1.2),mat(0xb98262));porch.position.set(0,.86,2.1);porch.castShadow=true;house.add(porch);
 for(const x of [-1.05,1.05]){
  const post=new THREE.Mesh(new THREE.CylinderGeometry(.075,.09,2.05,8),mat(0xf7e5d0));post.position.set(x,1.25,2.55);post.castShadow=true;house.add(post);
 }
-const step=new THREE.Mesh(new THREE.BoxGeometry(1.35,.18,.48),mat(0xc6a18a));step.position.set(0,.09,2.85);house.add(step);
+const step=new THREE.Mesh(new THREE.BoxGeometry(1.35,.18,.48),mat(0xc6a18a));step.position.set(0,.82,2.85);house.add(step);
 house.position.set(-4,0,1.5);house.rotation.y=.12;island.add(house);
 colliders.push({x:-4,z:1.5,r:2.9});
 
@@ -107,9 +107,9 @@ const flowerColors=[0xf2b5c8,0xf3d68f,0xfff4e8,0xc5b2e8,0xe89b8c];
 for(let i=0;i<72;i++){
  const a=i*2.399,r=5.6+(i%7)*2.0,x=Math.cos(a)*r,z=Math.sin(a)*r;
  if(Math.hypot(x+4,z-1.5)<4.2)continue;
- const stem=new THREE.Mesh(new THREE.CylinderGeometry(.018,.03,.38,5),mat(0x47784c));stem.position.set(x,.19,z);island.add(stem);
- const bloom=new THREE.Mesh(new THREE.SphereGeometry(.13,8,7),mat(flowerColors[i%flowerColors.length]));bloom.position.set(x,.42,z);bloom.scale.y=.72;island.add(bloom);
- for(let p=0;p<3;p++){const petal=new THREE.Mesh(new THREE.SphereGeometry(.075,7,6),mat(flowerColors[i%flowerColors.length]));const a2=p*Math.PI*2/3;petal.position.set(x+Math.cos(a2)*.12,.42,z+Math.sin(a2)*.12);island.add(petal);}
+ const stem=new THREE.Mesh(new THREE.CylinderGeometry(.018,.03,.38,5),mat(0x47784c));stem.position.set(x,.94,z);island.add(stem);
+ const bloom=new THREE.Mesh(new THREE.SphereGeometry(.13,8,7),mat(flowerColors[i%flowerColors.length]));bloom.position.set(x,1.17,z);bloom.scale.y=.72;island.add(bloom);
+ for(let p=0;p<3;p++){const petal=new THREE.Mesh(new THREE.SphereGeometry(.075,7,6),mat(flowerColors[i%flowerColors.length]));const a2=p*Math.PI*2/3;petal.position.set(x+Math.cos(a2)*.12,1.17,z+Math.sin(a2)*.12);island.add(petal);}
 }
 function makeLamp(x,z){
  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.065,.1,2.05,8),mat(0x554653));pole.position.set(x,1.02,z);pole.castShadow=true;island.add(pole);
@@ -120,8 +120,8 @@ function makeLamp(x,z){
 [[-6,7],[5,8],[8,-5],[-9,-7]].forEach(p=>makeLamp(p[0],p[1]));
 function makeBench(x,z,rot){
  const b=new THREE.Group();
- const seat=new THREE.Mesh(new THREE.BoxGeometry(1.8,.16,.52),mat(0x93664f));seat.position.y=.72;b.add(seat);
- const back=new THREE.Mesh(new THREE.BoxGeometry(1.8,.65,.13),mat(0xa7775e));back.position.set(0,1.1,-.2);b.add(back);
+ const seat=new THREE.Mesh(new THREE.BoxGeometry(1.8,.16,.52),mat(0x93664f));seat.position.y=.88;b.add(seat);
+ const back=new THREE.Mesh(new THREE.BoxGeometry(1.8,.65,.13),mat(0xa7775e));back.position.set(0,1.26,-.2);b.add(back);
  for(const sx of [-.68,.68]){const leg=new THREE.Mesh(new THREE.BoxGeometry(.12,.7,.12),darkWood);leg.position.set(sx,.35,0);b.add(leg);}
  b.position.set(x,0,z);b.rotation.y=rot;island.add(b);colliders.push({x,z,r:1.12});
 }
@@ -159,7 +159,7 @@ memories.forEach((m,i)=>{
  const loop2=loop1.clone();loop2.position.x=.16;loop2.rotation.y=-.45;group.add(loop2);
  const seal=new THREE.Mesh(new THREE.SphereGeometry(.095,10,8),mat(0xffe7b9,.35,{emissive:0xd8a86a,emissiveIntensity:.25}));seal.position.set(0,1.31,.1);group.add(seal);
  const halo=new THREE.Mesh(new THREE.TorusGeometry(.88,.025,6,40),new THREE.MeshBasicMaterial({color:0xffe6d6,transparent:true,opacity:.8}));halo.rotation.x=Math.PI/2;halo.position.y=.22;group.add(halo);
- group.position.set(m.x,0,m.z);scene.add(group);
+ group.position.set(m.x,.75,m.z);scene.add(group);
  memoryObjects.push({marker:group,data:m,index:i});
  colliders.push({x:m.x,z:m.z,r:.68});
 });
@@ -184,7 +184,7 @@ for(const x of [-.21,.21]){const blush=new THREE.Mesh(new THREE.SphereGeometry(.
 const arms=[],legs=[];
 for(const x of [-.39,.39]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.095,.48,5,8),skin);arm.position.set(x,1.18,0);arm.rotation.z=x<0?-.18:.18;arm.castShadow=true;player.add(arm);arms.push(arm);}
 for(const x of [-.19,.19]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.095,.42,5,8),skin);leg.position.set(x,.34,0);leg.castShadow=true;player.add(leg);legs.push(leg);const shoe=new THREE.Mesh(new THREE.SphereGeometry(.15,9,7),shoeMat);shoe.scale.set(1,.65,1.4);shoe.position.set(x,.12,.08);player.add(shoe);}
-player.position.set(0,0,8);
+player.position.set(0,.75,8);
 
 // Editor of the four personal gifts.
 const editor=document.querySelector("#gift-editor"),giftSelect=document.querySelector("#gift-select"),giftTitle=document.querySelector("#gift-title"),giftMessage=document.querySelector("#gift-message"),giftStatus=document.querySelector("#gift-status");
@@ -251,7 +251,7 @@ function animate(){
   if(!isBlocked(player.position.x,nz))player.position.z=nz;
   player.rotation.y=Math.atan2(move.x,move.z);
  }
- player.position.y=walking?Math.abs(Math.sin(time*10))*.035:0;
+ player.position.y=.75+(walking?Math.abs(Math.sin(time*10))*.035:0);
  arms.forEach((arm,i)=>{arm.rotation.x=walking?Math.sin(time*9+i*Math.PI)*.48:0;});
  legs.forEach((leg,i)=>{leg.rotation.x=walking?Math.sin(time*9+i*Math.PI)*.5:0;});
  nearbyMemory=null;let nearest=2.25;
