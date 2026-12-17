@@ -5,11 +5,12 @@ scene.background = new THREE.Color(0xb9d4d8);
 scene.fog = new THREE.Fog(0xb9d4d8, 42, 100);
 
 const camera = new THREE.PerspectiveCamera(58, innerWidth / innerHeight, 0.1, 160);
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
+const isSmallDevice = matchMedia("(max-width: 760px)").matches;
+const renderer = new THREE.WebGLRenderer({ antialias: !isSmallDevice, powerPreference: "high-performance" });
+renderer.setPixelRatio(Math.min(devicePixelRatio, isSmallDevice ? 1.2 : 1.5));
 renderer.setSize(innerWidth, innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = !isSmallDevice;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
@@ -19,7 +20,7 @@ scene.add(new THREE.HemisphereLight(0xeaf8ff, 0x53634d, 2.05));
 const sun = new THREE.DirectionalLight(0xffe5c7, 3.1);
 sun.position.set(-16, 28, 18);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(isSmallDevice ? 512 : 1024, isSmallDevice ? 512 : 1024);
 sun.shadow.camera.left = -29; sun.shadow.camera.right = 29;
 sun.shadow.camera.top = 29; sun.shadow.camera.bottom = -29;
 sun.shadow.bias = -0.00025;
@@ -61,7 +62,7 @@ function makeTree(x,z,s=1,variant=0){
  g.position.set(x,0,z); island.add(g);
  colliders.push({x,z,r:1.12*s+.48});
 }
-for(let i=0;i<24;i++){
+for(let i=0;i<(isSmallDevice?17:24);i++){
  const a=i*2.399, r=8.3+(i%5)*2.1, x=Math.cos(a)*r,z=Math.sin(a)*r;
  if(Math.hypot(x+4,z-1.5)>4.8 && Math.hypot(x,z-8)>3.2) makeTree(x,z,.78+(i%4)*.11,i);
 }
@@ -104,7 +105,7 @@ colliders.push({x:-4,z:1.5,r:2.9});
 
 // Flower patches, lanterns and benches make the island feel inhabited.
 const flowerColors=[0xf2b5c8,0xf3d68f,0xfff4e8,0xc5b2e8,0xe89b8c];
-for(let i=0;i<72;i++){
+for(let i=0;i<(isSmallDevice?36:56);i++){
  const a=i*2.399,r=5.6+(i%7)*2.0,x=Math.cos(a)*r,z=Math.sin(a)*r;
  if(Math.hypot(x+4,z-1.5)<4.2)continue;
  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.018,.03,.38,5),mat(0x47784c));stem.position.set(x,.94,z);island.add(stem);
@@ -177,8 +178,20 @@ const fringe=new THREE.Mesh(new THREE.SphereGeometry(.22,12,8),hairMat);fringe.s
 const bowGroup=new THREE.Group();
 for(const side of [-1,1]){const loop=new THREE.Mesh(new THREE.SphereGeometry(.15,9,7),mat(0xf3c5d3));loop.scale.set(1,.5,.6);loop.position.x=side*.13;bowGroup.add(loop);}
 const knot=new THREE.Mesh(new THREE.SphereGeometry(.075,8,7),mat(0xffe4d8));bowGroup.add(knot);bowGroup.position.set(.23,2.32,-.04);player.add(bowGroup);
-const eyesMat=mat(0x40323a);
-for(const x of [-.12,.12]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,8,7),eyesMat);eye.position.set(x,1.94,.315);player.add(eye);const shine=new THREE.Mesh(new THREE.SphereGeometry(.012,6,5),mat(0xffffff));shine.position.set(x-.01,1.955,.342);player.add(shine);}
+// Ojos expresivos con blanco, iris, pupila, brillo y cejas.
+const eyeWhite=mat(0xfff8f1), irisMat=mat(0x76506a), pupilMat=mat(0x292331), browMat=mat(0x49352f);
+for(const x of [-.12,.12]){
+ const white=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),eyeWhite);
+ white.scale.set(.067,.092,.035);white.position.set(x,1.94,.315);player.add(white);
+ const iris=new THREE.Mesh(new THREE.SphereGeometry(1,12,9),irisMat);
+ iris.scale.set(.039,.057,.022);iris.position.set(x,1.936,.345);player.add(iris);
+ const pupil=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),pupilMat);
+ pupil.scale.set(.022,.038,.014);pupil.position.set(x,1.934,.363);player.add(pupil);
+ const shine=new THREE.Mesh(new THREE.SphereGeometry(.012,8,6),mat(0xffffff));
+ shine.position.set(x-.012,1.958,.378);player.add(shine);
+ const brow=new THREE.Mesh(new THREE.CapsuleGeometry(.018,.075,3,6),browMat);
+ brow.position.set(x,2.055,.313);brow.rotation.z=x<0?-.12:.12;player.add(brow);
+}
 const blushMat=mat(0xe99aa7);
 for(const x of [-.21,.21]){const blush=new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),blushMat);blush.position.set(x,1.82,.27);player.add(blush);}
 const arms=[],legs=[];
@@ -209,6 +222,19 @@ editor.addEventListener("click",e=>{if(e.target===editor)closeGiftEditor();});
 document.querySelector("#interact-button").addEventListener("click",()=>interactWithMemory());
 
 const interactionHint=document.querySelector("#interaction-hint");
+const interactButton=document.querySelector("#interact-button");
+const musicInput=document.querySelector("#music-file"), musicAudio=document.querySelector("#background-music");
+let musicObjectUrl=null;
+document.querySelector("#choose-music").addEventListener("click",()=>musicInput.click());
+musicInput.addEventListener("change",()=>{
+ const file=musicInput.files?.[0];if(!file)return;
+ if(musicObjectUrl)URL.revokeObjectURL(musicObjectUrl);
+ musicObjectUrl=URL.createObjectURL(file);musicAudio.src=musicObjectUrl;
+ musicAudio.play().catch(()=>{document.querySelector("#music-status").textContent="Pulsa reproducir para iniciar la canción.";});
+ document.querySelector("#music-status").textContent="Reproduciendo: "+file.name;
+});
+musicAudio.addEventListener("play",()=>document.querySelector("#music-status").textContent="♪ Música en reproducción");
+musicAudio.addEventListener("pause",()=>{if(musicAudio.src)document.querySelector("#music-status").textContent="Música en pausa";});
 let nearbyMemory=null;
 function showMessage(message){
  const el=document.querySelector("#message");el.textContent=message;el.classList.add("show");
@@ -257,7 +283,7 @@ function animate(){
  nearbyMemory=null;let nearest=2.25;
  memoryObjects.forEach(o=>{o.marker.rotation.y+=dt*.16;o.marker.children[1].position.y=.62+Math.sin(time*2+o.index)*.035;const d=Math.hypot(player.position.x-o.data.x,player.position.z-o.data.z);if(d<nearest){nearest=d;nearbyMemory=o;}});
  interactionHint.classList.toggle("visible",!!nearbyMemory);
- document.querySelector("#interact-button").classList.toggle("visible",!!nearbyMemory);
+ interactButton.classList.toggle("visible",!!nearbyMemory);
  if(nearbyMemory)interactionHint.textContent="Pulsa E para abrir: "+nearbyMemory.data.title;
  cameraOffset.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch)+.2,Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(7.2);
  target.set(player.position.x,player.position.y+1.15,player.position.z);
@@ -267,4 +293,4 @@ function animate(){
  renderer.render(scene,camera);
 }
 animate();
-addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));});
+addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,isSmallDevice?1.2:1.5));});
