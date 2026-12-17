@@ -5,6 +5,9 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#8ebdc1;fon
 #game{position:relative;width:100%;height:100%;isolation:isolate}
 canvas{display:block;width:100%;height:100%;touch-action:none}
 #game:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(180deg,rgba(19,31,49,.35),transparent 25%,transparent 68%,rgba(19,31,49,.24))}
+.top-actions{display:flex;gap:10px;align-items:center;pointer-events:auto}
+#background-music{position:absolute;z-index:3;right:30px;top:83px;width:220px;height:30px;opacity:.88}
+.music-status{position:absolute;z-index:3;right:30px;top:116px;font-size:9px;text-shadow:0 1px 5px #123;opacity:.8;max-width:220px;text-align:right}
 .topbar{position:absolute;z-index:3;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:22px 30px;pointer-events:none}
 .brand{display:flex;align-items:center;gap:12px;text-shadow:0 2px 14px #24374780}
 .brand-mark{display:grid;place-items:center;width:39px;height:39px;border:1px solid #fff8;border-radius:14px;background:linear-gradient(145deg,#fff5e8aa,#f5b9d266);font-size:21px;color:#fff4d9;box-shadow:0 6px 24px #273a4844}
@@ -44,7 +47,10 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #gift-status{font-size:10px;opacity:.72;margin:13px 0 0;text-align:center}
 @media(max-width:700px){
  .topbar{padding:13px 13px;align-items:center}.brand{gap:8px}.brand-mark{width:32px;height:32px;border-radius:11px;font-size:17px}.brand strong{font-size:16px}.brand small{font-size:6px;letter-spacing:.15em}
- .gift-button{font-size:9px;padding:10px 11px;max-width:145px}
+ .top-actions{gap:6px}
+ #background-music{top:59px;right:12px;width:165px;height:28px}
+ .music-status{top:87px;right:14px;font-size:8px}
+ .gift-button{font-size:9px;padding:10px 11px;max-width:125px}
  .help{top:61px;left:12px;right:12px;max-width:none;align-items:center;text-align:center;padding:9px 25px;gap:3px;border-radius:13px}.help-kicker{font-size:7px}.help strong{font-size:14px}.help span:last-of-type{font-size:9px}
  .scene-label{left:10px;top:43%;font-size:6px}.scene-label i{height:27px}.scene-label small{font-size:6px}.corner-note{right:9px;top:43%;font-size:7px}
  .footer-note{right:10px;bottom:8px;font-size:8px}
