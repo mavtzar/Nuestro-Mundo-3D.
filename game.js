@@ -124,6 +124,7 @@ function interactWithMemory(){
  if(nearbyMemory){showMessage(nearbyMemory.data.message);return true;}
  return false;
 }
+document.querySelector("#interact-button").addEventListener("click",interactWithMemory);
 
 
 // Collectible crystals
@@ -198,6 +199,7 @@ function animate(){
  nearbyMemory=null; let nearest=3.0;
  memoryObjects.forEach((o)=>{o.marker.rotation.y+=dt*.45; o.marker.children[0].position.y=1.15+Math.sin(clock.elapsedTime*2+o.index)*.12; const d=Math.hypot(player.position.x-o.data.x,player.position.z-o.data.z); if(d<nearest){nearest=d;nearbyMemory=o;}});
  interactionHint.classList.toggle("visible",!!nearbyMemory);
+ document.querySelector("#interact-button").classList.toggle("visible",!!nearbyMemory);
  if(nearbyMemory) interactionHint.textContent="Pulsa E para descubrir: "+nearbyMemory.data.title;
  const radius=Math.hypot(player.position.x,player.position.z);
  if(radius>19.1){player.position.x*=19.1/radius;player.position.z*=19.1/radius;}
