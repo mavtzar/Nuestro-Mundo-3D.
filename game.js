@@ -115,7 +115,7 @@ function makeLamp(x,z){
  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.065,.1,2.05,8),mat(0x554653));pole.position.set(x,1.02,z);pole.castShadow=true;island.add(pole);
  const cap=new THREE.Mesh(new THREE.ConeGeometry(.28,.3,8),mat(0x554653));cap.position.set(x,2.2,z);island.add(cap);
  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),mat(0xffe7b4,.3,{emissive:0xffc96e,emissiveIntensity:1.5}));bulb.position.set(x,2.02,z);island.add(bulb);
- const light=new THREE.PointLight(0xffd79b,.8,5,2);light.position.set(x,1.95,z);island.add(light);
+ const light=new THREE.PointLight(0xffd79b,.8,5,2);light.position.set(x,1.95,z);island.add(light);colliders.push({x,z,r:.38});
 }
 [[-6,7],[5,8],[8,-5],[-9,-7]].forEach(p=>makeLamp(p[0],p[1]));
 function makeBench(x,z,rot){
@@ -132,7 +132,6 @@ for(let i=0;i<13;i++){
  const t=i/12,x=.3-3.65*t,z=8-4.7*t;
  const stone=new THREE.Mesh(new THREE.CylinderGeometry(.43,.5,.13,8),mat(i%2?0xd9c7ae:0xe9d9c5));
  stone.position.set(x,.78,z);stone.rotation.y=i*.47;stone.receiveShadow=true;island.add(stone);
- colliders.push({x,z,r:.2});
 }
 
 // Gift boxes with real geometry, layered ribbons and decorative seals.
