@@ -22,6 +22,7 @@ sun.shadow.camera.left = -35; sun.shadow.camera.right = 35;
 sun.shadow.camera.top = 35; sun.shadow.camera.bottom = -35;
 scene.add(sun);
 
+const colliders=[];
 const mat = (color, roughness=1) => new THREE.MeshStandardMaterial({ color, roughness, flatShading:true });
 const grassMat = mat(0x75ad78), sandMat = mat(0xd8c18e), rockMat = mat(0x788b8d);
 const waterMat = new THREE.MeshStandardMaterial({color:0x368eaa, roughness:.38, metalness:.08});
@@ -51,7 +52,7 @@ function tree(x,z,s=1) {
   crown.position.y=2.35*s; crown.castShadow=true; g.add(crown);
   const crown2=new THREE.Mesh(new THREE.ConeGeometry(.82*s,1.9*s,6),mat(0x5a9c68));
   crown2.position.y=3.15*s; crown2.castShadow=true; g.add(crown2);
-  g.position.set(x,0,z); island.add(g);
+  g.position.set(x,0,z); island.add(g); colliders.push({x,z,r:.72*s});
 }
 for(let i=0;i<26;i++){
   const a=i*2.399, r=8+(i%5)*2.3;
@@ -64,7 +65,7 @@ for(let i=0;i<17;i++){
   const a=i*2.1, r=7+(i%4)*3;
   const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.55+(i%3)*.22,0),rockMat);
   rock.position.set(Math.cos(a)*r,.15,Math.sin(a)*r); rock.rotation.set(i,i*.7,0);
-  rock.scale.y=.65; rock.castShadow=true; island.add(rock);
+  rock.scale.y=.65; rock.castShadow=true; island.add(rock); colliders.push({x:Math.cos(a)*r,z:Math.sin(a)*r,r:.78});
 }
 
 // Small cabin
@@ -75,39 +76,38 @@ const roof=new THREE.Mesh(new THREE.ConeGeometry(2.55,1.8,4),mat(0x6a4850));
 roof.position.y=3; roof.rotation.y=Math.PI/4; roof.scale.z=.8; roof.castShadow=true; cabin.add(roof);
 const door=new THREE.Mesh(new THREE.BoxGeometry(.75,1.35,.08),mat(0x49362e));
 door.position.set(0,.68,1.44); cabin.add(door);
-cabin.position.set(-3,0,2); cabin.rotation.y=.45; island.add(cabin);
+cabin.position.set(-3,0,2); cabin.rotation.y=.45; island.add(cabin); colliders.push({x:-3,z:2,r:2.35});
 
-// Player
+// Avatar único: personaje femenino estilizado.
 const player=new THREE.Group(); scene.add(player);
-const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.8,4,7),mat(0x416d91));
-body.position.y=1.05; body.castShadow=true; player.add(body);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.34,8,6),mat(0xf0c6a2));
+const skin=mat(0xf0c6a2), outfit=mat(0x9b5876), hairMat=mat(0x49342f), shoeMat=mat(0x493b46);
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.39,.78,5,9),outfit);
+body.position.y=1.03; body.castShadow=true; player.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.34,12,9),skin);
 head.position.y=1.82; head.castShadow=true; player.add(head);
-const hair=new THREE.Mesh(new THREE.SphereGeometry(.35,8,5,0,Math.PI*2,0,Math.PI*.55),mat(0x493b35));
+const hair=new THREE.Mesh(new THREE.SphereGeometry(.37,12,9,0,Math.PI*2,0,Math.PI*.72),hairMat);
 hair.position.y=1.94; player.add(hair);
-const scarf=new THREE.Mesh(new THREE.BoxGeometry(.62,.16,.48),mat(0xe5a45f));
-scarf.position.set(0,1.42,0); player.add(scarf);
+const hairBack=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.55,4,7),hairMat);
+hairBack.position.set(0,1.48,-.22); player.add(hairBack);
+const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.48,.58,.42,10),mat(0xc77c9b));
+skirt.position.y=.68; skirt.castShadow=true; player.add(skirt);
+const bow=new THREE.Group();
+const bowA=new THREE.Mesh(new THREE.SphereGeometry(.13,8,6),mat(0xf4c6d7));bowA.scale.set(1,.55,.6);bowA.position.x=-.12;bow.add(bowA);
+const bowB=bowA.clone();bowB.position.x=.12;bow.add(bowB);bow.position.set(.23,2.16,0);player.add(bow);
+for(const x of [-.16,.16]){const shoe=new THREE.Mesh(new THREE.SphereGeometry(.16,8,6),shoeMat);shoe.scale.set(1,.65,1.4);shoe.position.set(x,.12,.04);player.add(shoe);}
 player.position.set(0,0,8);
 
-// Compañera: personaje acompañante que camina cerca del jugador.
-const companion = new THREE.Group();
-const companionBody = new THREE.Mesh(new THREE.CapsuleGeometry(.38,.72,4,7), mat(0xc47d9b));
-companionBody.position.y=.98; companionBody.castShadow=true; companion.add(companionBody);
-const companionHead = new THREE.Mesh(new THREE.SphereGeometry(.32,8,6), mat(0xf1c9ad));
-companionHead.position.y=1.72; companionHead.castShadow=true; companion.add(companionHead);
-const companionHair = new THREE.Mesh(new THREE.SphereGeometry(.34,8,5,0,Math.PI*2,0,Math.PI*.58), mat(0x49342f));
-companionHair.position.y=1.84; companion.add(companionHair);
-const companionRibbon = new THREE.Mesh(new THREE.SphereGeometry(.13,7,5), mat(0xf2c6d7));
-companionRibbon.position.set(.25,2.02,0); companion.add(companionRibbon);
-companion.position.set(2,0,10); scene.add(companion);
 
 // Recuerdos interactivos: acércate y pulsa E para descubrir cada mensaje.
-const memories = [
+const defaultGifts = [
  {x:-3,z:2,title:"Nuestro refugio",message:"Este lugar es nuestro pequeño refugio. Aquí siempre habrá espacio para nosotros."},
  {x:9,z:4,title:"Un jardín de momentos",message:"Como estas flores, los momentos bonitos crecen cuando los cuidamos."},
  {x:-10,z:-7,title:"Un deseo",message:"Que nunca nos falten razones para descubrir algo nuevo juntos."},
  {x:3,z:-12,title:"Una promesa",message:"Este mundo es una pequeña forma de guardar todo lo especial."}
 ];
+let memories;
+try { const savedGifts=JSON.parse(localStorage.getItem("nuestro-mundo-gifts")||"null"); memories=Array.isArray(savedGifts)&&savedGifts.length===defaultGifts.length?savedGifts:defaultGifts.map(g=>({...g})); }
+catch { memories=defaultGifts.map(g=>({...g})); }
 const memoryObjects=[];
 memories.forEach((m,i)=>{
  const marker=new THREE.Group();
@@ -121,9 +121,33 @@ memories.forEach((m,i)=>{
 const interactionHint=document.querySelector("#interaction-hint");
 let nearbyMemory=null;
 function interactWithMemory(){
- if(nearbyMemory){showMessage(nearbyMemory.data.message);return true;}
+ if(nearbyMemory){showMessage(nearbyMemory.data.title+": "+nearbyMemory.data.message);return true;}
  return false;
 }
+// Editor sencillo para personalizar los cuatro regalos.
+const editor=document.querySelector("#gift-editor");
+const giftSelect=document.querySelector("#gift-select");
+const giftTitle=document.querySelector("#gift-title");
+const giftMessage=document.querySelector("#gift-message");
+const giftStatus=document.querySelector("#gift-status");
+function loadGiftForm(){
+ giftSelect.innerHTML="";
+ memories.forEach((g,i)=>{const option=document.createElement("option");option.value=String(i);option.textContent="Regalo "+(i+1)+" — "+g.title;giftSelect.append(option);});
+ const g=memories[Number(giftSelect.value)||0];giftTitle.value=g.title;giftMessage.value=g.message;
+}
+giftSelect.addEventListener("change",()=>{const g=memories[Number(giftSelect.value)];giftTitle.value=g.title;giftMessage.value=g.message;});
+document.querySelector("#open-gifts").addEventListener("click",()=>{loadGiftForm();editor.classList.add("open");editor.setAttribute("aria-hidden","false");});
+function closeGiftEditor(){editor.classList.remove("open");editor.setAttribute("aria-hidden","true");}
+document.querySelector("#close-gifts").addEventListener("click",closeGiftEditor);
+document.querySelector("#save-gift").addEventListener("click",()=>{
+ const i=Number(giftSelect.value);memories[i].title=giftTitle.value.trim()||"Un detalle especial";memories[i].message=giftMessage.value.trim()||"Un mensaje para recordar.";
+ try{localStorage.setItem("nuestro-mundo-gifts",JSON.stringify(memories));}
+ catch{giftStatus.textContent="No se pudo guardar. Revisa el almacenamiento del navegador.";return;}
+ giftStatus.textContent="¡Regalo guardado! Acércate a su esfera para verlo.";
+ const option=giftSelect.options[i];option.textContent="Regalo "+(i+1)+" — "+memories[i].title;
+ memoryObjects[i].data=memories[i];showMessage("Tus cambios se guardaron."); 
+});
+editor.addEventListener("click",e=>{if(e.target===editor)closeGiftEditor();});
 document.querySelector("#interact-button").addEventListener("click",interactWithMemory);
 
 
@@ -187,14 +211,15 @@ function animate(){
  right.set(Math.cos(yaw),0,-Math.sin(yaw));
  desired.set(0,0,0).addScaledVector(forward,f).addScaledVector(right,side);
  if(desired.lengthSq()>0){
-  desired.normalize(); player.position.addScaledVector(desired,dt*5.2);
+  desired.normalize();
+  const nextX=player.position.x+desired.x*dt*5.2;
+  const nextZ=player.position.z+desired.z*dt*5.2;
+  // Colisiones circulares: bloquean árboles, rocas y la cabaña.
+  const blocked=(x,z)=>colliders.some(o=>Math.hypot(x-o.x,z-o.z)<o.r+.48);
+  if(!blocked(nextX,player.position.z))player.position.x=nextX;
+  if(!blocked(player.position.x,nextZ))player.position.z=nextZ;
   player.rotation.y=Math.atan2(desired.x,desired.z);
  }
- // La compañera sigue al jugador manteniendo una distancia cómoda.
- const followTarget=new THREE.Vector3(player.position.x+Math.sin(yaw+1.15)*1.7,0,player.position.z+Math.cos(yaw+1.15)*1.7);
- const followDelta=followTarget.clone().sub(companion.position); followDelta.y=0;
- if(followDelta.length()>.12){companion.position.addScaledVector(followDelta,Math.min(1,dt*2.8));companion.rotation.y=Math.atan2(player.position.x-companion.position.x,player.position.z-companion.position.z);}
- companion.position.y=Math.sin(clock.elapsedTime*3)*.025;
  // Detecta el recuerdo más cercano para mostrar la indicación.
  nearbyMemory=null; let nearest=3.0;
  memoryObjects.forEach((o)=>{o.marker.rotation.y+=dt*.45; o.marker.children[0].position.y=1.15+Math.sin(clock.elapsedTime*2+o.index)*.12; const d=Math.hypot(player.position.x-o.data.x,player.position.z-o.data.z); if(d<nearest){nearest=d;nearbyMemory=o;}});
@@ -203,15 +228,6 @@ function animate(){
  if(nearbyMemory) interactionHint.textContent="Pulsa E para descubrir: "+nearbyMemory.data.title;
  const radius=Math.hypot(player.position.x,player.position.z);
  if(radius>19.1){player.position.x*=19.1/radius;player.position.z*=19.1/radius;}
- crystals.forEach((c,i)=>{
-  if(!c.active)return;
-  c.group.rotation.y+=dt*.8;c.group.position.y=.95+Math.sin(clock.elapsedTime*2+i)*.12;
-  if(c.group.position.distanceTo(player.position)<1.35){
-   c.active=false;c.group.visible=false;found.add(i);
-   localStorage.setItem("nuestro-mundo-crystals",JSON.stringify([...found]));
-   updateCount();showMessage(found.size===8?"¡Encontraste los 8 cristales! ¡Isla completada!":"¡Cristal encontrado! "+found.size+"/8");
-  }
- });
  const target=new THREE.Vector3(player.position.x,player.position.y+1.25,player.position.z);
  const distance=7.5;
  const offset=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch)+.22,Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(distance);
