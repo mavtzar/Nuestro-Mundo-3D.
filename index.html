@@ -22,11 +22,16 @@
         <button id="choose-music" class="gift-button music-button" type="button">♫ Elegir canción</button>
         <button id="save-music" class="gift-button music-button" type="button" disabled>Guardar canción</button>
         <button id="play-music" class="gift-button music-button" type="button" disabled>▶ Reproducir</button>
+        <button id="shared-song-toggle" class="gift-button music-button" type="button" aria-expanded="false">♫ Nuestra canción</button>
         <button id="open-gifts" class="gift-button" type="button">♡ Personalizar regalos</button>
       </div>
       <input id="music-file" type="file" accept="audio/*" hidden>
       <audio id="background-music" controls loop preload="none"></audio>
       <span id="music-status" class="music-status">Elige una canción de tu dispositivo</span>
+      <div id="shared-song-panel" hidden style="position:absolute;z-index:20;top:76px;right:12px;width:min(320px,calc(100vw - 24px));padding:10px;border-radius:14px;background:#102a43;box-shadow:0 8px 28px #0005;color:white">
+        <iframe id="shared-song-frame" title="Nuestra canción en YouTube" width="100%" height="180" style="display:block;border:0;border-radius:9px" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        <a href="https://music.youtube.com/watch?v=MwrAE1hFNWo" target="_blank" rel="noopener noreferrer" style="display:block;margin-top:8px;color:white;text-align:center">Abrir en YouTube Music</a>
+      </div>
     </div>
     <div class="help" id="help">
       <span class="help-kicker">TU PEQUEÑA AVENTURA</span>
