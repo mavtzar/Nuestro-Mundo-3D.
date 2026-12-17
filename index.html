@@ -18,7 +18,7 @@
   <div id="game">
     <div class="topbar">
       <div class="brand"><span class="brand-dot"></span><div><strong>Nuestro Mundo</strong><small>Un lugar para explorar</small></div></div>
-      <div class="progress"><span id="crystal-count">0</span><span class="slash">/</span><span>8 cristales</span><div class="progress-track"><i id="progress-fill"></i></div></div>
+      <button id="open-gifts" class="gift-button" type="button">♡ Personalizar regalos</button>
     </div>
     <div class="help" id="help">
       <strong>Explora la isla</strong>
@@ -26,7 +26,22 @@
       <button id="dismiss-help" aria-label="Cerrar ayuda">×</button>
     </div>
     <div id="message" role="status"></div>
-    <div id="interaction-hint" aria-live="polite">Acércate a un recuerdo y pulsa E</div>
+    <div id="interaction-hint" aria-live="polite">Acércate a un regalo y pulsa E</div>
+    <section id="gift-editor" class="gift-editor" aria-hidden="true">
+      <div class="gift-card">
+        <button id="close-gifts" class="close-gifts" type="button" aria-label="Cerrar">×</button>
+        <p class="eyebrow">UN DETALLE PARA RECORDAR</p>
+        <h2>Personaliza tus regalos</h2>
+        <label for="gift-select">Elige un regalo</label>
+        <select id="gift-select"></select>
+        <label for="gift-title">Título</label>
+        <input id="gift-title" maxlength="48" placeholder="Un momento especial">
+        <label for="gift-message">Mensaje</label>
+        <textarea id="gift-message" rows="4" maxlength="500" placeholder="Escribe aquí tu mensaje..."></textarea>
+        <button id="save-gift" class="save-gift" type="button">Guardar regalo</button>
+        <p id="gift-status" role="status">Los cambios se guardan en este dispositivo.</p>
+      </div>
+    </section>
     <div class="crosshair" aria-hidden="true"></div>
     <div class="mobile-controls" aria-label="Controles táctiles">
       <div class="dpad">
