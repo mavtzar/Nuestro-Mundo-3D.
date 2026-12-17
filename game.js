@@ -215,17 +215,64 @@ document.querySelector("#interact-button").addEventListener("click",()=>interact
 const interactionHint=document.querySelector("#interaction-hint");
 const interactButton=document.querySelector("#interact-button");
 const musicInput=document.querySelector("#music-file"), musicAudio=document.querySelector("#background-music");
+const musicStatus=document.querySelector("#music-status");
 let musicObjectUrl=null;
+const MUSIC_DB="nuestro-mundo-media",MUSIC_STORE="audio",MUSIC_KEY="selected-song";
+function openMusicDB(){
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open(MUSIC_DB,1);
+  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(MUSIC_STORE))db.createObjectStore(MUSIC_STORE);};
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error);
+ });
+}
+async function saveMusicFile(file){
+ const db=await openMusicDB();
+ await new Promise((resolve,reject)=>{
+  const tx=db.transaction(MUSIC_STORE,"readwrite");
+  tx.objectStore(MUSIC_STORE).put({blob:file,name:file.name,type:file.type},MUSIC_KEY);
+  tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);
+ });
+ db.close();
+}
+async function loadSavedMusic(){
+ try{
+  const db=await openMusicDB();
+  const saved=await new Promise((resolve,reject)=>{
+   const tx=db.transaction(MUSIC_STORE,"readonly");
+   const request=tx.objectStore(MUSIC_STORE).get(MUSIC_KEY);
+   request.onsuccess=()=>resolve(request.result||null);request.onerror=()=>reject(request.error);
+  });
+  db.close();
+  if(saved?.blob){
+   musicObjectUrl=URL.createObjectURL(saved.blob);musicAudio.src=musicObjectUrl;
+   musicStatus.textContent="Canción guardada: "+saved.name+" · Pulsa reproducir";
+  }
+ }catch(error){musicStatus.textContent="No se pudo recuperar la canción guardada.";}
+}
 document.querySelector("#choose-music").addEventListener("click",()=>musicInput.click());
-musicInput.addEventListener("change",()=>{
+musicInput.addEventListener("change",async()=>{
  const file=musicInput.files?.[0];if(!file)return;
- if(musicObjectUrl)URL.revokeObjectURL(musicObjectUrl);
- musicObjectUrl=URL.createObjectURL(file);musicAudio.src=musicObjectUrl;
- musicAudio.play().catch(()=>{document.querySelector("#music-status").textContent="Pulsa reproducir para iniciar la canción.";});
- document.querySelector("#music-status").textContent="Reproduciendo: "+file.name;
+ if(!file.type.startsWith("audio/")){musicStatus.textContent="Selecciona un archivo de audio.";return;}
+ musicStatus.textContent="Guardando canción…";
+ try{
+  await saveMusicFile(file);
+  if(musicObjectUrl)URL.revokeObjectURL(musicObjectUrl);
+  musicObjectUrl=URL.createObjectURL(file);musicAudio.src=musicObjectUrl;
+  musicAudio.load();
+  musicStatus.textContent="Canción guardada: "+file.name;
+  await musicAudio.play();
+ }catch(error){
+  musicStatus.textContent="No se pudo guardar. Comprueba el espacio disponible del navegador.";
+  if(musicObjectUrl)URL.revokeObjectURL(musicObjectUrl);
+  musicObjectUrl=URL.createObjectURL(file);musicAudio.src=musicObjectUrl;
+  musicAudio.play().catch(()=>{});
+ }
+ musicInput.value="";
 });
-musicAudio.addEventListener("play",()=>document.querySelector("#music-status").textContent="♪ Música en reproducción");
-musicAudio.addEventListener("pause",()=>{if(musicAudio.src)document.querySelector("#music-status").textContent="Música en pausa";});
+musicAudio.addEventListener("play",()=>musicStatus.textContent="♪ Música en reproducción");
+musicAudio.addEventListener("pause",()=>{if(musicAudio.src)musicStatus.textContent="Música en pausa";});
+loadSavedMusic();
 let nearbyMemory=null;
 function showMessage(message){
  const el=document.querySelector("#message");el.textContent=message;el.classList.add("show");
