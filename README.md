@@ -5,7 +5,7 @@ Un pequeño mundo 3D individual para explorar desde el navegador. No es multijug
 ## Contenido
 - Isla low-poly con mar, colinas, árboles, rocas y una cabaña.
 - Avatar femenino único en tercera persona.
-- Progreso guardado en el almacenamiento local del navegador.
+- Cuatro regalos editables con títulos y mensajes personalizados, guardados en este dispositivo.
 - Colisiones con árboles, rocas y cabaña para evitar atravesar objetos.
 - Flores, faroles y detalles decorativos.
 - Cuatro regalos editables desde el botón «Personalizar regalos»; los cambios se guardan en el navegador.
@@ -24,13 +24,9 @@ Para una ejecución local más fiable, sirve esta carpeta con cualquier servidor
 ## Archivos
 - `index.html`: estructura de la página y carga del juego.
 - `style.css`: interfaz y estilos adaptables.
-- `game.js`: escena 3D, personaje, controles y coleccionables.
+- `game.js`: escena 3D, avatar femenino, colisiones, regalos y controles.
 - `.gitignore`: exclusiones comunes de archivos locales.
 
 El progreso se guarda en el navegador del dispositivo mediante `localStorage`. Si cambias de navegador o borras sus datos, el progreso puede reiniciarse.
 
 
-## Novedades de la actualización
-- Una compañera acompaña al personaje durante la exploración.
-- Cuatro puntos de recuerdos con mensajes que se descubren al acercarse y pulsar **E**.
-- Indicador contextual para saber cuándo puedes interactuar.
