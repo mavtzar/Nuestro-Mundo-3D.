@@ -174,7 +174,7 @@ const skirt=new THREE.Mesh(new THREE.CylinderGeometry(.34,.62,.58,12),skirtMat);
 const head=new THREE.Mesh(new THREE.SphereGeometry(.34,16,12),skin);head.position.y=1.92;head.castShadow=true;player.add(head);
 const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.365,16,12,0,Math.PI*2,0,Math.PI*.72),hairMat);hairCap.position.set(0,2.04,-.015);player.add(hairCap);
 const hairBack=new THREE.Mesh(new THREE.CapsuleGeometry(.22,.58,5,8),hairMat);hairBack.position.set(0,1.56,-.23);player.add(hairBack);
-const fringe=new THREE.Mesh(new THREE.SphereGeometry(.22,12,8),hairMat);fringe.scale.set(1,.5,.7);fringe.position.set(0,1.96,.25);player.add(fringe);
+const fringe=new THREE.Mesh(new THREE.SphereGeometry(.22,12,8),hairMat);fringe.scale.set(1,.38,.7);fringe.position.set(0,2.08,.25);player.add(fringe);
 const bowGroup=new THREE.Group();
 for(const side of [-1,1]){const loop=new THREE.Mesh(new THREE.SphereGeometry(.15,9,7),mat(0xf3c5d3));loop.scale.set(1,.5,.6);loop.position.x=side*.13;bowGroup.add(loop);}
 const knot=new THREE.Mesh(new THREE.SphereGeometry(.075,8,7),mat(0xffe4d8));bowGroup.add(knot);bowGroup.position.set(.23,2.32,-.04);player.add(bowGroup);
