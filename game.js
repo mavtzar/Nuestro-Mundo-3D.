@@ -197,7 +197,8 @@ for(const x of [-.21,.21]){const blush=new THREE.Mesh(new THREE.SphereGeometry(.
 const arms=[],legs=[];
 for(const x of [-.39,.39]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.095,.48,5,8),skin);arm.position.set(x,1.18,0);arm.rotation.z=x<0?-.18:.18;arm.castShadow=true;player.add(arm);arms.push(arm);}
 for(const x of [-.19,.19]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.095,.42,5,8),skin);leg.position.set(x,.34,0);leg.castShadow=true;player.add(leg);legs.push(leg);const shoe=new THREE.Mesh(new THREE.SphereGeometry(.15,9,7),shoeMat);shoe.scale.set(1,.65,1.4);shoe.position.set(x,.12,.08);player.add(shoe);}
-player.position.set(0,.75,8);\nlet dancing=false;
+player.position.set(0,.75,8);
+let dancing=false;
 
 // Editor of the four personal gifts.
 const editor=document.querySelector("#gift-editor"),giftSelect=document.querySelector("#gift-select"),giftTitle=document.querySelector("#gift-title"),giftMessage=document.querySelector("#gift-message"),giftStatus=document.querySelector("#gift-status");
@@ -359,7 +360,8 @@ document.querySelector("#dance-toggle").addEventListener("click",e=>{
  e.currentTarget.querySelector("span").textContent=dancing?"Dejar de bailar":"Bailar";
  if(dancing)showMessage("¡Que suene nuestra canción! ♫");else showMessage("Guardemos este baile como otro recuerdo.");
 });
-\nfunction animate(){
+
+function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04),time=clock.elapsedTime;
  const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0);
