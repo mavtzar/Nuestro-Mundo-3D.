@@ -258,10 +258,8 @@ function animate(){
  const dt=Math.min(clock.getDelta(),.04),time=clock.elapsedTime;
  if(opening){
   progress=Math.min(1,progress+dt/(reduceMotion?1.5:6.2));
-  // La flor se inclina suavemente hacia quien la contempla.
-  const lean=ease(THREE.MathUtils.clamp(progress/.34,0,1));
-  head.rotation.x=.34*lean;
-  head.rotation.z=-.055*lean;
+  // La flor permanece completamente recta; solo se despliegan los pétalos.
+  head.rotation.set(0,0,0);
   // Los cinco pétalos se despliegan uno tras otro, como una orquídea real.
   petals.forEach(p=>{
    const local=THREE.MathUtils.clamp((progress-(.08+p.delay))/.48,0,1);
@@ -281,7 +279,7 @@ function animate(){
   letterToken.scale.setScalar(.01+emerge*.94);
   letterToken.rotation.x=-.12*(1-emerge);
   letterToken.rotation.z=-.12+emerge*.12;
-  head.rotation.y=.08*Math.sin(progress*Math.PI);
+  head.rotation.y=0;
   if(progress>=1){
    opening=false;opened=true;letterEmerging=true;
    petals.forEach(p=>{p.pivot.rotation.x=p.open;p.pivot.rotation.z=p.spread;});
@@ -292,17 +290,17 @@ function animate(){
    instruction.textContent="Una carta iluminada en el corazón de la flor";
   }
  }else if(!opened){
-  head.rotation.y=Math.sin(time*.55)*.04;
+  head.rotation.set(0,0,0);
   petals.forEach(p=>{p.pivot.rotation.z=p.spread+Math.sin(time*.65+p.delay)*.008;});
  }
- flower.position.y=Math.sin(time*.8)*.04;halo.rotation.z=time*.07;
+ flower.position.y=0;halo.rotation.z=0;
  sparkles.forEach(s=>{s.mesh.position.y=s.baseY+Math.sin(time*1.2+s.phase)*.15;s.mesh.material.opacity=.35+.55*(.5+.5*Math.sin(time*2+s.phase));s.mesh.scale.setScalar(.7+.5*(.5+.5*Math.sin(time*2.4+s.phase)));});
  glowLight.intensity=opening?19+Math.sin(time*10)*2:opened?18+Math.sin(time*1.5)*1.2:9+Math.sin(time*1.5);
  if(!opening&&!opened)innerGlow.intensity=0;
  if(opened&&letterToken.visible){
-  letterToken.position.y=2.46+Math.sin(time*1.3)*.018;
-  letterToken.rotation.y=Math.sin(time*.8)*.018;
-  head.rotation.x=.18+Math.sin(time*.8)*.006;
+  letterToken.position.y=2.46;
+  letterToken.rotation.y=0;
+  head.rotation.set(0,0,0);
   innerGlow.intensity=32+Math.sin(time*2)*2;
   heartGlow.material.opacity=.42+.06*Math.sin(time*2.4);
  }
