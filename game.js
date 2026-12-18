@@ -297,8 +297,15 @@ function animate(){
  }
  flower.position.y=Math.sin(time*.8)*.04;halo.rotation.z=time*.07;
  sparkles.forEach(s=>{s.mesh.position.y=s.baseY+Math.sin(time*1.2+s.phase)*.15;s.mesh.material.opacity=.35+.55*(.5+.5*Math.sin(time*2+s.phase));s.mesh.scale.setScalar(.7+.5*(.5+.5*Math.sin(time*2.4+s.phase)));});
- glowLight.intensity=opening?17+Math.sin(time*10)*2:opened?13+Math.sin(time*1.5)*1.2:9+Math.sin(time*1.5);innerGlow.intensity=opening?innerGlow.intensity:opened?7+Math.sin(time*2)*1.2:0;
- if(opened&&letterToken.visible){letterToken.position.y=3.15+Math.sin(time*1.3)*.035;letterToken.rotation.y=Math.sin(time*.8)*.035;head.rotation.x=.34+Math.sin(time*.8)*.012;}
+ glowLight.intensity=opening?19+Math.sin(time*10)*2:opened?18+Math.sin(time*1.5)*1.2:9+Math.sin(time*1.5);
+ if(!opening&&!opened)innerGlow.intensity=0;
+ if(opened&&letterToken.visible){
+  letterToken.position.y=2.46+Math.sin(time*1.3)*.018;
+  letterToken.rotation.y=Math.sin(time*.8)*.018;
+  head.rotation.x=.18+Math.sin(time*.8)*.006;
+  innerGlow.intensity=32+Math.sin(time*2)*2;
+  heartGlow.material.opacity=.42+.06*Math.sin(time*2.4);
+ }
  renderer.render(scene,camera);
 }
 animate();
