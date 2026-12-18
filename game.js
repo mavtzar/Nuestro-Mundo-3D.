@@ -135,13 +135,13 @@ const petals=[];
 const petalAngles=[-1.28,-.66,0,.66,1.28];
 for(let i=0;i<5;i++){
  const pivot=new THREE.Group(),spread=petalAngles[i];
- pivot.rotation.z=spread;pivot.rotation.x=-.1;
+ pivot.rotation.z=0;pivot.rotation.x=-.12;
  const isInner=i===1||i===3,length=isInner?1.48:1.68,width=isInner?.53:.49;
  const geo=isInner?innerGeo:outerGeo;
  const mesh=new THREE.Mesh(geo,mat(0xffffff,isInner?.37:.4,{vertexColors:true,side:THREE.DoubleSide}));
  mesh.position.set(0,isInner?.045:.015,isInner?.025:0);mesh.frustumCulled=false;pivot.add(mesh);
  addPetalDetails(pivot,length,width);
- head.add(pivot);petals.push({pivot,closed:-.1,open:.18,delay:i*.105,spread});
+ head.add(pivot);petals.push({pivot,closed:-.12,open:.96,delay:i*.105,spread});
 }
 const sepalMat=mat(0x557e59,.7);
 for(let i=0;i<3;i++){
@@ -265,7 +265,7 @@ function animate(){
    const local=THREE.MathUtils.clamp((progress-(.08+p.delay))/.48,0,1);
    const wave=ease(local);
    p.pivot.rotation.x=THREE.MathUtils.lerp(p.closed,p.open,wave);
-   p.pivot.rotation.z=p.spread+(1-wave)*.025;
+   p.pivot.rotation.z=THREE.MathUtils.lerp(0,p.spread,wave);
   });
   // La luz aparece cuando el corazón queda despejado; después emerge la carta.
   const glowIn=ease(THREE.MathUtils.clamp((progress-.53)/.2,0,1));
@@ -274,32 +274,32 @@ function animate(){
   heartGlow.scale.setScalar(.8+.32*Math.sin(time*4));
   const emerge=ease(THREE.MathUtils.clamp((progress-.72)/.28,0,1));
   letterToken.visible=emerge>.015;
-  letterToken.position.y=2.08+emerge*.38;
-  letterToken.position.z=.72+emerge*.48;
+  letterToken.position.y=2.22;
+  letterToken.position.z=.72+emerge*.72;
   letterToken.scale.setScalar(.01+emerge*.94);
-  letterToken.rotation.x=-.12*(1-emerge);
-  letterToken.rotation.z=-.12+emerge*.12;
+  letterToken.rotation.set(0,0,0);
   head.rotation.y=0;
   if(progress>=1){
    opening=false;opened=true;letterEmerging=true;
    petals.forEach(p=>{p.pivot.rotation.x=p.open;p.pivot.rotation.z=p.spread;});
    innerGlow.intensity=34;heartGlow.material.opacity=.48;
-   letterToken.visible=true;letterToken.position.set(0,2.46,1.2);letterToken.scale.setScalar(.94);
-   letterToken.rotation.set(-.04,0,-.02);
+   letterToken.visible=true;letterToken.position.set(0,2.22,1.44);letterToken.scale.setScalar(.94);
+   letterToken.rotation.set(0,0,0);
    openButton.disabled=false;openButton.innerHTML="<span>✉</span> Leer la cartica";
    instruction.textContent="Una carta iluminada en el corazón de la flor";
   }
  }else if(!opened){
   head.rotation.set(0,0,0);
-  petals.forEach(p=>{p.pivot.rotation.z=p.spread+Math.sin(time*.65+p.delay)*.008;});
+  petals.forEach(p=>{p.pivot.rotation.x=p.closed;p.pivot.rotation.z=0;});
  }
  flower.position.y=0;halo.rotation.z=0;
  sparkles.forEach(s=>{s.mesh.position.y=s.baseY+Math.sin(time*1.2+s.phase)*.15;s.mesh.material.opacity=.35+.55*(.5+.5*Math.sin(time*2+s.phase));s.mesh.scale.setScalar(.7+.5*(.5+.5*Math.sin(time*2.4+s.phase)));});
  glowLight.intensity=opening?19+Math.sin(time*10)*2:opened?18+Math.sin(time*1.5)*1.2:9+Math.sin(time*1.5);
  if(!opening&&!opened)innerGlow.intensity=0;
  if(opened&&letterToken.visible){
-  letterToken.position.y=2.46;
-  letterToken.rotation.y=0;
+  letterToken.position.y=2.22;
+  letterToken.position.z=1.44;
+  letterToken.rotation.set(0,0,0);
   head.rotation.set(0,0,0);
   innerGlow.intensity=32+Math.sin(time*2)*2;
   heartGlow.material.opacity=.42+.06*Math.sin(time*2.4);
