@@ -42,15 +42,33 @@ const glowLight=new THREE.PointLight(0xffd69a,11,7,2);glowLight.position.set(0,2
 
 const mat=(color,roughness=.48,extra={})=>new THREE.MeshPhysicalMaterial({color,roughness,clearcoat:.22,clearcoatRoughness:.38,side:THREE.DoubleSide,...extra});
 const flower=new THREE.Group();scene.add(flower);
-const stem=new THREE.Mesh(new THREE.CylinderGeometry(.065,.105,2.35,16),mat(0x426b50,.7));
+const stem=new THREE.Mesh(new THREE.CylinderGeometry(.065,.105,2.35,24),mat(0x426b50,.48,{clearcoat:.48}));
 stem.position.y=.82;flower.add(stem);
+for(let i=0;i<3;i++){
+ const a=i*Math.PI*2/3,pts=[];
+ for(let k=0;k<=12;k++){const y=-.28+k/12*2.15;pts.push(new THREE.Vector3(Math.cos(a)*(.073-.012*k/12),y,Math.sin(a)*(.073-.012*k/12)));}
+ const rib=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),32,.006,5,false),mat(0x91a879,.5));
+ rib.position.y=.82;flower.add(rib);
+}
+[.12,.82,1.42].forEach((y,i)=>{
+ const node=new THREE.Mesh(new THREE.TorusGeometry(.076-i*.006,.012,6,24),mat(0x78956a,.55));
+ node.rotation.x=Math.PI/2;node.position.set(0,y,0);flower.add(node);
+});
 function makeLeaf(angle,tilt){
  const g=new THREE.Group();
  const shape=new THREE.Shape();shape.moveTo(0,0);shape.bezierCurveTo(.25,.43,.82,.45,1.12,.18);shape.bezierCurveTo(.8,-.04,.32,-.14,0,0);
  const leaf=new THREE.Mesh(new THREE.ShapeGeometry(shape,24),mat(0x638b60,.68));
  leaf.rotation.x=-.16;g.add(leaf);
- const vein=new THREE.Mesh(new THREE.CylinderGeometry(.008,.012,1,7),mat(0xa5bd83,.55));
- vein.rotation.z=Math.PI/2;vein.position.set(.53,.09,.018);g.add(vein);
+ const vein=new THREE.Mesh(new THREE.CylinderGeometry(.008,.012,1,7),mat(0xb7c98e,.42));
+ vein.rotation.z=Math.PI/2;vein.position.set(.53,.09,.025);g.add(vein);
+ for(let side of [-1,1])for(let n=0;n<3;n++){
+  const x=.2+n*.18,y=.16-n*.035;
+  const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(x*.45,y*.5,.027),new THREE.Vector3(x,y+.1,.032),new THREE.Vector3(x+.18,y+.04,.025)]);
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(curve,12,.004,4,false),mat(0xa9bd85,.55)));
+ }
+ const edgePts=[];
+ for(let k=0;k<=12;k++){const t=.08+k/12*.82;edgePts.push(new THREE.Vector3(1.12*t,.18*Math.sin(t*Math.PI),.012));}
+ g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edgePts),24,.006,4,false),mat(0xa8bd88,.55)));
  g.position.set(0,.72,0);g.rotation.y=angle;g.rotation.z=tilt;flower.add(g);
 }
 makeLeaf(.18,-.46);makeLeaf(Math.PI-.2,.4);
@@ -113,22 +131,17 @@ function addPetalDetails(pivot,length,width){
 }
 const outerGeo=makePetalGeometry(1.62,.48),innerGeo=makePetalGeometry(1.42,.56);
 const petals=[];
-/* Cinco pétalos alargados y abiertos, inspirados en una orquídea morada */
-for(let i=0;i<3;i++){
- const pivot=new THREE.Group();
- pivot.rotation.y=i/3*Math.PI*2;
- pivot.rotation.x=-.1;
- const mesh=new THREE.Mesh(outerGeo,mat(0xffffff,.4,{vertexColors:true,side:THREE.DoubleSide}));
- mesh.position.y=.015;mesh.frustumCulled=false;pivot.add(mesh);addPetalDetails(pivot,1.62,.48);
- head.add(pivot);petals.push({pivot,closed:-.1,open:1.18,delay:i*.09});
-}
-for(let i=0;i<2;i++){
- const pivot=new THREE.Group();
- pivot.rotation.y=i*Math.PI+.48;
- pivot.rotation.x=-.14;
- const mesh=new THREE.Mesh(innerGeo,mat(0xffffff,.38,{vertexColors:true,side:THREE.DoubleSide}));
- mesh.position.set(0,.045,.025);mesh.frustumCulled=false;pivot.add(mesh);addPetalDetails(pivot,1.42,.56);
- head.add(pivot);petals.push({pivot,closed:-.14,open:1.12,delay:.2+i*.12});
+/* Cinco pétalos en abanico frontal para enmarcar el corazón de la flor. */
+const petalAngles=[-1.28,-.66,0,.66,1.28];
+for(let i=0;i<5;i++){
+ const pivot=new THREE.Group(),spread=petalAngles[i];
+ pivot.rotation.z=spread;pivot.rotation.x=-.1;
+ const isInner=i===1||i===3,length=isInner?1.48:1.68,width=isInner?.53:.49;
+ const geo=isInner?innerGeo:outerGeo;
+ const mesh=new THREE.Mesh(geo,mat(0xffffff,isInner?.37:.4,{vertexColors:true,side:THREE.DoubleSide}));
+ mesh.position.set(0,isInner?.045:.015,isInner?.025:0);mesh.frustumCulled=false;pivot.add(mesh);
+ addPetalDetails(pivot,length,width);
+ head.add(pivot);petals.push({pivot,closed:-.1,open:.18,delay:i*.105,spread});
 }
 const sepalMat=mat(0x557e59,.7);
 for(let i=0;i<3;i++){
@@ -250,12 +263,11 @@ function animate(){
   head.rotation.x=.34*lean;
   head.rotation.z=-.055*lean;
   // Los cinco pétalos se despliegan uno tras otro, como una orquídea real.
-  petals.forEach((p,i)=>{
-   const start=.08+i*.145;
-   const local=THREE.MathUtils.clamp((progress-start)/.43,0,1);
+  petals.forEach(p=>{
+   const local=THREE.MathUtils.clamp((progress-(.08+p.delay))/.48,0,1);
    const wave=ease(local);
    p.pivot.rotation.x=THREE.MathUtils.lerp(p.closed,p.open,wave);
-   p.pivot.rotation.z=(i%2===0?1:-1)*.045*Math.sin(local*Math.PI);
+   p.pivot.rotation.z=p.spread+(1-wave)*.025;
   });
   // La luz aparece cuando el corazón queda despejado; después emerge la carta.
   const glowIn=ease(THREE.MathUtils.clamp((progress-.53)/.2,0,1));
@@ -264,16 +276,24 @@ function animate(){
   heartGlow.scale.setScalar(.8+.32*Math.sin(time*4));
   const emerge=ease(THREE.MathUtils.clamp((progress-.72)/.28,0,1));
   letterToken.visible=emerge>.015;
-  letterToken.position.y=2.05+emerge*1.1;
-  letterToken.position.z=.62+emerge*.82;
+  letterToken.position.y=2.08+emerge*.38;
+  letterToken.position.z=.72+emerge*.48;
   letterToken.scale.setScalar(.01+emerge*.94);
   letterToken.rotation.x=-.12*(1-emerge);
   letterToken.rotation.z=-.12+emerge*.12;
   head.rotation.y=.08*Math.sin(progress*Math.PI);
-  if(progress>=1){opening=false;opened=true;letterEmerging=true;openButton.disabled=false;openButton.innerHTML="<span>✉</span> Leer la cartica";instruction.textContent="Dentro de la flor hay algo para ti";}
+  if(progress>=1){
+   opening=false;opened=true;letterEmerging=true;
+   petals.forEach(p=>{p.pivot.rotation.x=p.open;p.pivot.rotation.z=p.spread;});
+   innerGlow.intensity=34;heartGlow.material.opacity=.48;
+   letterToken.visible=true;letterToken.position.set(0,2.46,1.2);letterToken.scale.setScalar(.94);
+   letterToken.rotation.set(-.04,0,-.02);
+   openButton.disabled=false;openButton.innerHTML="<span>✉</span> Leer la cartica";
+   instruction.textContent="Una carta iluminada en el corazón de la flor";
+  }
  }else if(!opened){
   head.rotation.y=Math.sin(time*.55)*.04;
-  petals.forEach((p,i)=>{p.pivot.rotation.z=Math.sin(time*.65+i)*.009;});
+  petals.forEach(p=>{p.pivot.rotation.z=p.spread+Math.sin(time*.65+p.delay)*.008;});
  }
  flower.position.y=Math.sin(time*.8)*.04;halo.rotation.z=time*.07;
  sparkles.forEach(s=>{s.mesh.position.y=s.baseY+Math.sin(time*1.2+s.phase)*.15;s.mesh.material.opacity=.35+.55*(.5+.5*Math.sin(time*2+s.phase));s.mesh.scale.setScalar(.7+.5*(.5+.5*Math.sin(time*2.4+s.phase)));});
