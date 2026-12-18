@@ -1,32 +1,16 @@
-# Nuestro Mundo 3D
+# La flor de los momentos
 
-Un pequeño mundo 3D individual para explorar desde el navegador. No es multijugador y no necesita un servidor propio.
+Una pequeña experiencia 3D interactiva: una flor se abre lentamente y revela una carta en su interior.
 
-## Contenido
-- Isla low-poly con mar, colinas, árboles, rocas y una cabaña.
-- Avatar femenino único en tercera persona.
-- Cuatro regalos editables con títulos y mensajes personalizados, guardados en este dispositivo.
-- Colisiones con árboles, rocas y cabaña para evitar atravesar objetos.
-- Flores, faroles y detalles decorativos.
-- Cuatro regalos editables desde el botón «Personalizar regalos»; los cambios se guardan en el navegador.
-- Controles táctiles para móviles.
-
-## Cómo jugar
-Abre `index.html` en un navegador moderno. Se necesita conexión a internet para cargar Three.js desde jsDelivr.
-
-Para una ejecución local más fiable, sirve esta carpeta con cualquier servidor estático (por ejemplo, la extensión Live Server de Visual Studio Code) y abre la dirección local que te indique.
-
-## Controles
-- `W`, `A`, `S`, `D` o flechas: moverse.
-- Arrastrar con el ratón o deslizar en la pantalla: mover la cámara.
-- En móvil: usa la cruceta táctil para caminar.
+## Cómo funciona
+1. Abre la página desde GitHub Pages.
+2. Pulsa **Abrir la flor**.
+3. Espera a que los pétalos se desplieguen.
+4. Pulsa **Leer la cartica** para descubrir el mensaje.
 
 ## Archivos
-- `index.html`: estructura de la página y carga del juego.
-- `style.css`: interfaz y estilos adaptables.
-- `game.js`: escena 3D, avatar femenino, colisiones, regalos y controles.
-- `.gitignore`: exclusiones comunes de archivos locales.
+- `index.html`: estructura de la experiencia.
+- `style.css`: diseño adaptable a móviles y escritorio.
+- `game.js`: escena 3D y animación creada con Three.js.
 
-El progreso se guarda en el navegador del dispositivo mediante `localStorage`. Si cambias de navegador o borras sus datos, el progreso puede reiniciarse.
-
-
+Three.js se carga desde jsDelivr, por lo que se necesita conexión a internet.
