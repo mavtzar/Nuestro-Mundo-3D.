@@ -181,9 +181,10 @@ const clock=new THREE.Clock();let opening=false,opened=false,progress=0,letterEm
 const ease=t=>t*t*(3-2*t);
 function beginOpening(){
  if(opening||opened)return;
- opening=true;openButton.disabled=true;
+ opening=true;progress=0;openButton.disabled=true;
+ letterToken.visible=false;letterToken.scale.setScalar(.01);
  openButton.innerHTML="<span>✧</span> La magia está floreciendo";
- instruction.textContent="Mira cómo se abre...";
+ instruction.textContent="La orquídea despierta...";
 }
 function closeOverlay(el){el.classList.remove("visible");el.setAttribute("aria-hidden","true");}
 function openOverlay(el){el.classList.add("visible");el.setAttribute("aria-hidden","false");}
@@ -243,11 +244,33 @@ function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04),time=clock.elapsedTime;
  if(opening){
-  progress=Math.min(1,progress+dt/(reduceMotion?1.1:4.1));
-  const emerge=THREE.MathUtils.clamp((progress-.66)/.34,0,1);letterToken.visible=emerge>0;letterToken.position.y=2.18+ease(emerge)*1.05;letterToken.position.z=.72+ease(emerge)*.58;letterToken.scale.setScalar(.01+ease(emerge)*.94);letterToken.rotation.z=-.08+ease(emerge)*.08;
-  innerGlow.intensity=18+Math.sin(time*8)*3;heartGlow.material.opacity=.12+.2*(.5+.5*Math.sin(time*5));heartGlow.scale.setScalar(.8+.28*Math.sin(time*4));
+  progress=Math.min(1,progress+dt/(reduceMotion?1.5:6.2));
+  // La flor se inclina suavemente hacia quien la contempla.
+  const lean=ease(THREE.MathUtils.clamp(progress/.34,0,1));
+  head.rotation.x=.34*lean;
+  head.rotation.z=-.055*lean;
+  // Los cinco pétalos se despliegan uno tras otro, como una orquídea real.
+  petals.forEach((p,i)=>{
+   const start=.08+i*.145;
+   const local=THREE.MathUtils.clamp((progress-start)/.43,0,1);
+   const wave=ease(local);
+   p.pivot.rotation.x=THREE.MathUtils.lerp(p.closed,p.open,wave);
+   p.pivot.rotation.z=(i%2===0?1:-1)*.045*Math.sin(local*Math.PI);
+  });
+  // La luz aparece cuando el corazón queda despejado; después emerge la carta.
+  const glowIn=ease(THREE.MathUtils.clamp((progress-.53)/.2,0,1));
+  innerGlow.intensity=glowIn*(28+Math.sin(time*8)*4);
+  heartGlow.material.opacity=glowIn*(.22+.3*(.5+.5*Math.sin(time*5)));
+  heartGlow.scale.setScalar(.8+.32*Math.sin(time*4));
+  const emerge=ease(THREE.MathUtils.clamp((progress-.72)/.28,0,1));
+  letterToken.visible=emerge>.015;
+  letterToken.position.y=2.05+emerge*1.1;
+  letterToken.position.z=.62+emerge*.82;
+  letterToken.scale.setScalar(.01+emerge*.94);
+  letterToken.rotation.x=-.12*(1-emerge);
+  letterToken.rotation.z=-.12+emerge*.12;
   petals.forEach(p=>{const t=THREE.MathUtils.clamp((progress-p.delay)/(1-p.delay),0,1);p.pivot.rotation.x=THREE.MathUtils.lerp(p.closed,p.open,ease(t));});
-  head.rotation.y=Math.sin(progress*Math.PI)*.1;
+  head.rotation.y=.08*Math.sin(progress*Math.PI);
   if(progress>=1){opening=false;opened=true;letterEmerging=true;openButton.disabled=false;openButton.innerHTML="<span>✉</span> Leer la cartica";instruction.textContent="Dentro de la flor hay algo para ti";}
  }else if(!opened){
   head.rotation.y=Math.sin(time*.55)*.04;
@@ -256,7 +279,7 @@ function animate(){
  flower.position.y=Math.sin(time*.8)*.04;halo.rotation.z=time*.07;
  sparkles.forEach(s=>{s.mesh.position.y=s.baseY+Math.sin(time*1.2+s.phase)*.15;s.mesh.material.opacity=.35+.55*(.5+.5*Math.sin(time*2+s.phase));s.mesh.scale.setScalar(.7+.5*(.5+.5*Math.sin(time*2.4+s.phase)));});
  glowLight.intensity=opening?17+Math.sin(time*10)*2:opened?13+Math.sin(time*1.5)*1.2:9+Math.sin(time*1.5);innerGlow.intensity=opening?innerGlow.intensity:opened?7+Math.sin(time*2)*1.2:0;
- if(opened&&letterToken.visible){letterToken.position.y=3.23+Math.sin(time*1.3)*.035;letterToken.rotation.y=Math.sin(time*.8)*.035;}
+ if(opened&&letterToken.visible){letterToken.position.y=3.15+Math.sin(time*1.3)*.035;letterToken.rotation.y=Math.sin(time*.8)*.035;head.rotation.x=.34+Math.sin(time*.8)*.012;}
  renderer.render(scene,camera);
 }
 animate();
