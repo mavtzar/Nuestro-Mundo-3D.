@@ -23,7 +23,7 @@ function paintLetter(){
 }
 paintLetter();
 
-const small=matchMedia("(max-width:700px)").matches;
+let small=matchMedia("(max-width:700px)").matches;\nconst reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const scene=new THREE.Scene();
 scene.fog=new THREE.FogExp2(0x21172a,.027);
 const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,100);
@@ -128,17 +128,17 @@ function beginOpening(){
  openButton.innerHTML="<span>✧</span> La magia está floreciendo";
  instruction.textContent="Mira cómo se abre...";
 }
-openButton.addEventListener("click",()=>{
- if(opened){letter.classList.add("visible");letter.setAttribute("aria-hidden","false");}
+function closeOverlay(el){el.classList.remove("visible");el.setAttribute("aria-hidden","true");}\nfunction openOverlay(el){el.classList.add("visible");el.setAttribute("aria-hidden","false");}\nletter.addEventListener("click",e=>{if(e.target===letter)closeOverlay(letter);});\ncustomizer.addEventListener("click",e=>{if(e.target===customizer)closeOverlay(customizer);});\naddEventListener("keydown",e=>{if(e.key==="Escape"){closeOverlay(letter);closeOverlay(customizer);}});\nopenButton.addEventListener("click",()=>{
+ if(opened){openOverlay(letter);}
  else beginOpening();
 });
-$("#close-letter").addEventListener("click",()=>{letter.classList.remove("visible");letter.setAttribute("aria-hidden","true");});
+$("#close-letter").addEventListener("click",()=>closeOverlay(letter));
 $("#customize-toggle").addEventListener("click",()=>{
  $("#custom-title").value=letterData.title;$("#custom-message").value=letterData.message;$("#custom-signature").value=letterData.signature;
  $("#share-status").textContent="El enlace llevará tu carta personalizada.";
- customizer.classList.add("visible");customizer.setAttribute("aria-hidden","false");
+ openOverlay(customizer);
 });
-$("#cancel-customize").addEventListener("click",()=>{customizer.classList.remove("visible");customizer.setAttribute("aria-hidden","true");});
+$("#cancel-customize").addEventListener("click",()=>closeOverlay(customizer));
 $("#custom-form").addEventListener("submit",async e=>{
  e.preventDefault();
  const next={title:$("#custom-title").value.trim()||defaults.title,message:$("#custom-message").value.trim()||defaults.message,signature:$("#custom-signature").value.trim()||defaults.signature};
@@ -181,7 +181,7 @@ function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04),time=clock.elapsedTime;
  if(opening){
-  progress=Math.min(1,progress+dt/3.25);
+  progress=Math.min(1,progress+dt/(reduceMotion?0.9:3.25));
   petals.forEach(p=>{const t=THREE.MathUtils.clamp((progress-p.delay)/(1-p.delay),0,1);p.pivot.rotation.x=THREE.MathUtils.lerp(p.closed,p.open,ease(t));});
   head.rotation.y=Math.sin(progress*Math.PI)*.1;
   if(progress>=1){opening=false;opened=true;openButton.disabled=false;openButton.innerHTML="<span>✉</span> Leer la cartica";instruction.textContent="Dentro de la flor hay algo para ti";}
