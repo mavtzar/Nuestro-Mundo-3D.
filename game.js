@@ -166,7 +166,7 @@ musicButton.addEventListener("click",async()=>{
 audio.addEventListener("play",syncMusicButton);
 audio.addEventListener("pause",syncMusicButton);
 audio.addEventListener("ended",syncMusicButton);
-audio.addEventListener("error",()=>{musicButton.title="Comprueba que music/tema.mp3 exista y sea un audio autorizado para compartir.";musicButton.innerHTML="♫ <span>Música no disponible</span>";});
+audio.addEventListener("error",()=>{musicButton.title="No se pudo cargar el archivo de música.";musicButton.innerHTML="♫ <span>Música no disponible</span>";});
 window.addEventListener("load",()=>{tryStartMusic();},{once:true});
 function animate(){
  requestAnimationFrame(animate);
