@@ -23,7 +23,8 @@ function paintLetter(){
 }
 paintLetter();
 
-let small=matchMedia("(max-width:700px)").matches;\nconst reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let small=matchMedia("(max-width:700px)").matches;
+const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const scene=new THREE.Scene();
 scene.fog=new THREE.FogExp2(0x21172a,.027);
 const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,100);
@@ -128,7 +129,12 @@ function beginOpening(){
  openButton.innerHTML="<span>✧</span> La magia está floreciendo";
  instruction.textContent="Mira cómo se abre...";
 }
-function closeOverlay(el){el.classList.remove("visible");el.setAttribute("aria-hidden","true");}\nfunction openOverlay(el){el.classList.add("visible");el.setAttribute("aria-hidden","false");}\nletter.addEventListener("click",e=>{if(e.target===letter)closeOverlay(letter);});\ncustomizer.addEventListener("click",e=>{if(e.target===customizer)closeOverlay(customizer);});\naddEventListener("keydown",e=>{if(e.key==="Escape"){closeOverlay(letter);closeOverlay(customizer);}});\nopenButton.addEventListener("click",()=>{
+function closeOverlay(el){el.classList.remove("visible");el.setAttribute("aria-hidden","true");}
+function openOverlay(el){el.classList.add("visible");el.setAttribute("aria-hidden","false");}
+letter.addEventListener("click",e=>{if(e.target===letter)closeOverlay(letter);});
+customizer.addEventListener("click",e=>{if(e.target===customizer)closeOverlay(customizer);});
+addEventListener("keydown",e=>{if(e.key==="Escape"){closeOverlay(letter);closeOverlay(customizer);}});
+openButton.addEventListener("click",()=>{
  if(opened){openOverlay(letter);}
  else beginOpening();
 });
