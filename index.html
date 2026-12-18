@@ -2,85 +2,46 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#102a43">
-  <title>Nuestro Mundo 3D</title>
-  <link rel="stylesheet" href="style.css?v=43">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#171020">
+  <meta name="description" content="Una flor guarda una pequeña sorpresa para ti.">
+  <title>La flor de los momentos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=1">
   <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
-      }
-    }
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
   </script>
 </head>
 <body>
-  <div id="game">
-    <div class="topbar">
-      <div class="brand"><span class="brand-mark">✦</span><div><strong>Nuestro Mundo</strong><small>UN UNIVERSO HECHO PARA DOS</small></div></div>
-      <div class="top-actions">
-        <button id="play-music" class="gift-button music-button" type="button" disabled>▶ Escuchar música</button>
-        <button id="open-gifts" class="gift-button" type="button">♡ Personalizar regalos</button>
-      </div>
-      <audio id="background-music" controls loop preload="none"></audio>
-      <span id="music-status" class="music-status">Elige una canción de tu dispositivo</span>
-      </div>
-    <div class="help" id="help">
-      <span class="help-kicker">TU PEQUEÑA AVENTURA</span>
-      <strong>Explora. Descubre. Recuerda.</strong>
-      <span>WASD / flechas para caminar · Arrastra para mirar</span>
-      <button id="dismiss-help" aria-label="Cerrar ayuda">×</button>
+  <main id="experience">
+    <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+    <div id="scene" aria-label="Una flor tridimensional que puedes abrir"></div>
+    <header class="heading">
+      <span class="eyebrow">UN DETALLE HECHO CON CARIÑO</span>
+      <h1>La flor de los momentos</h1>
+      <p>Hay cosas bonitas que florecen cuando menos lo esperamos.</p>
+    </header>
+    <div class="instruction" id="instruction">
+      <span class="tiny-star">✦</span>
+      <span id="instruction-text">Toca el botón y deja que la flor se abra</span>
     </div>
-    <div class="scene-label"><span class="scene-spark">✧</span><span>ISLA DE LOS RECUERDOS</span><i></i><small>Un mundo especial</small></div>
-    <div class="corner-note"><span>✦</span> Cada rincón guarda algo bonito</div>
-    <nav class="memory-menu" aria-label="Experiencias">
-      <button data-feature="gallery">▧ <span>Fotos</span></button>
-      <button data-feature="questions">♡ <span>Preguntas</span></button>
-      <button data-feature="challenges">✧ <span>Retos</span></button>
-      <button data-feature="letters">✉ <span>Cartas</span></button>
-      <button data-feature="quiz">♥ <span>Compatibilidad</span></button>
-      <button data-feature="cake">♨ <span>Pastel</span></button>
-      <button id="dance-toggle">♫ <span>Bailar</span></button>
-    </nav>
-    <section id="experience-panel" class="experience-panel" aria-hidden="true">
-      <div class="experience-card">
-        <button id="close-experience" class="close-gifts" type="button" aria-label="Cerrar">×</button>
-        <p class="eyebrow">NUESTRO PEQUEÑO UNIVERSO</p>
-        <h2 id="experience-title">Un recuerdo para los dos</h2>
-        <div id="experience-content"></div>
-      </div>
+    <button id="open-flower" class="main-button" type="button">
+      <span>✿</span> Abrir la flor
+    </button>
+    <section id="letter" class="letter-overlay" aria-hidden="true">
+      <article class="letter-card">
+        <div class="letter-flower">✿</div>
+        <span class="eyebrow">UNA CARTA PARA TI</span>
+        <h2>Algo que quería decirte</h2>
+        <p id="letter-message">A veces, los detalles más pequeños guardan los sentimientos más bonitos. Esta flor es una pequeña forma de decirte que hay personas que hacen más especial cualquier día. Gracias por estar aquí.</p>
+        <span class="signature">Con mucho cariño ♡</span>
+        <button id="close-letter" class="text-button" type="button">Volver a la flor</button>
+      </article>
     </section>
-    <input id="photo-files" type="file" accept="image/*" multiple hidden>
-    <div id="message" role="status"></div>
-    <div id="interaction-hint" aria-live="polite">Acércate a un regalo y pulsa E</div>
-    <section id="gift-editor" class="gift-editor" aria-hidden="true">
-      <div class="gift-card">
-        <button id="close-gifts" class="close-gifts" type="button" aria-label="Cerrar">×</button>
-        <p class="eyebrow">UN DETALLE PARA RECORDAR</p>
-        <h2>Personaliza tus regalos</h2>
-        <label for="gift-select">Elige un regalo</label>
-        <select id="gift-select"></select>
-        <label for="gift-title">Título</label>
-        <input id="gift-title" maxlength="48" placeholder="Un momento especial">
-        <label for="gift-message">Mensaje</label>
-        <textarea id="gift-message" rows="4" maxlength="500" placeholder="Escribe aquí tu mensaje..."></textarea>
-        <button id="save-gift" class="save-gift" type="button">Guardar regalo</button>
-        <p id="gift-status" role="status">Los cambios se guardan en este dispositivo.</p>
-      </div>
-    </section>
-    <div class="crosshair" aria-hidden="true"></div>
-    <div class="mobile-controls" aria-label="Controles táctiles">
-      <div class="dpad">
-        <button data-key="ArrowUp" class="up">▲</button>
-        <button data-key="ArrowLeft" class="left">◀</button>
-        <button data-key="ArrowDown" class="down">▼</button>
-        <button data-key="ArrowRight" class="right">▶</button>
-      </div>
-      <div class="look-hint">Desliza la pantalla para mirar</div>
-      <button id="interact-button" type="button">✦ Interactuar</button>
-    </div>
-    <div class="footer-note"><span class="save-dot"></span> Tus regalos se guardan en este dispositivo</div>
-  </div>
-  <script type="module" src="game.js?v=49"></script>
+    <footer>Hecho con calma, detalle y un poquito de magia <span>✧</span></footer>
+  </main>
+  <script type="module" src="game.js?v=1"></script>
 </body>
 </html>
