@@ -2,20 +2,15 @@ import * as THREE from "three";
 
 const $=s=>document.querySelector(s);
 const mount=$("#scene"),openButton=$("#open-flower"),instruction=$("#instruction-text");
-const letter=$("#letter"),customizer=$("#customizer"),audio=$("#background-music");
+const letter=$("#letter"),audio=$("#background-music");
 const musicButton=$("#music-toggle");
 let musicStarted=false;
 const defaults={
  title:"Para Eimmy 💗",
- message:"A veces, los detalles más pequeños guardan los sentimientos más bonitos. Esta flor es una pequeña forma de decirte que hay personas que hacen más especial cualquier día. Gracias por estar aquí.",
- signature:"Con mucho cariño ♡"
+ message:"Como Rauw dice, me hicieron para ti, y a ti solo para mí, y este es un momento mágico. Siempre cada momento contigo es algo mágico, algo indescriptible, hermoso y lleno de amor. Te amo, mi vida. Hoy te dejo una florecita, y yo deseo estar contigo siempre, mi vida, y como una flor, vivir pegada a la tierra contigo, amor. Tú eres mi polo, y así mismo agradezco no poderme despegar porque si lo hago mi vida se va. No puedo vivir, y entraría en un estado muy críticooo, amorrr. Pero en fin, solo quiero darte este regalito. Hoy te amooo, mi vidaaa, siempreee, y deseo que Diosito nos permita estar siempre juntos, los 3 💗",
+ signature:"Con mucho amor 💗 tu esposo"
 };
-const params=new URLSearchParams(location.search);
-const letterData={
- title:params.get("titulo")||defaults.title,
- message:params.get("carta")||defaults.message,
- signature:params.get("firma")||defaults.signature
-};
+const letterData={...defaults};
 function paintLetter(){
  $("#letter-title").textContent=letterData.title;
  $("#letter-message").textContent=letterData.message;
@@ -202,34 +197,13 @@ function beginOpening(){
 function closeOverlay(el){el.classList.remove("visible");el.setAttribute("aria-hidden","true");}
 function openOverlay(el){el.classList.add("visible");el.setAttribute("aria-hidden","false");}
 letter.addEventListener("click",e=>{if(e.target===letter)closeOverlay(letter);});
-customizer.addEventListener("click",e=>{if(e.target===customizer)closeOverlay(customizer);});
-addEventListener("keydown",e=>{if(e.key==="Escape"){closeOverlay(letter);closeOverlay(customizer);}});
+
+addEventListener("keydown",e=>{if(e.key==="Escape")closeOverlay(letter);});
 openButton.addEventListener("click",()=>{
  if(opened){openOverlay(letter);}
  else beginOpening();
 });
 $("#close-letter").addEventListener("click",()=>closeOverlay(letter));
-$("#customize-toggle").addEventListener("click",()=>{
- $("#custom-title").value=letterData.title;$("#custom-message").value=letterData.message;$("#custom-signature").value=letterData.signature;
- $("#share-status").textContent="El enlace llevará tu carta personalizada.";
- openOverlay(customizer);
-});
-$("#cancel-customize").addEventListener("click",()=>closeOverlay(customizer));
-$("#custom-form").addEventListener("submit",async e=>{
- e.preventDefault();
- const next={title:$("#custom-title").value.trim()||defaults.title,message:$("#custom-message").value.trim()||defaults.message,signature:$("#custom-signature").value.trim()||defaults.signature};
- letterData.title=next.title;letterData.message=next.message;letterData.signature=next.signature;paintLetter();
- const url=new URL(location.href);
- url.searchParams.set("titulo",next.title);url.searchParams.set("carta",next.message);url.searchParams.set("firma",next.signature);
- $("#share-status").textContent="Preparando enlace...";
- try{
-  await navigator.clipboard.writeText(url.toString());
-  $("#share-status").textContent="¡Enlace copiado! Envíalo para compartir la carta personalizada.";
- }catch{
-  $("#share-status").textContent="Copia este enlace desde la barra del navegador después de abrirlo: "+url.toString();
-  window.prompt("Copia tu enlace personalizado:",url.toString());
- }
-});
 function syncMusicButton(){
  if(!audio.paused){musicButton.innerHTML="Ⅱ <span>Pausar música</span>";musicButton.setAttribute("aria-label","Pausar música");}
  else{musicButton.innerHTML="♫ <span>Reproducir música</span>";musicButton.setAttribute("aria-label","Reproducir música");}
