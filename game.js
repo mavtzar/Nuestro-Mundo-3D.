@@ -4,6 +4,7 @@ const $=s=>document.querySelector(s);
 const mount=$("#scene"),openButton=$("#open-flower"),instruction=$("#instruction-text");
 const letter=$("#letter"),customizer=$("#customizer"),audio=$("#background-music");
 const musicButton=$("#music-toggle");
+let musicStarted=false;
 const defaults={
  title:"Algo que quería decirte",
  message:"A veces, los detalles más pequeños guardan los sentimientos más bonitos. Esta flor es una pequeña forma de decirte que hay personas que hacen más especial cualquier día. Gracias por estar aquí.",
@@ -132,6 +133,7 @@ $("#cancel-customize").addEventListener("click",()=>{customizer.classList.remove
 $("#custom-form").addEventListener("submit",async e=>{
  e.preventDefault();
  const next={title:$("#custom-title").value.trim()||defaults.title,message:$("#custom-message").value.trim()||defaults.message,signature:$("#custom-signature").value.trim()||defaults.signature};
+ letterData.title=next.title;letterData.message=next.message;letterData.signature=next.signature;paintLetter();
  const url=new URL(location.href);
  url.searchParams.set("titulo",next.title);url.searchParams.set("carta",next.message);url.searchParams.set("firma",next.signature);
  $("#share-status").textContent="Preparando enlace...";
@@ -143,14 +145,29 @@ $("#custom-form").addEventListener("submit",async e=>{
   window.prompt("Copia tu enlace personalizado:",url.toString());
  }
 });
+function syncMusicButton(){
+ if(!audio.paused){musicButton.innerHTML="Ⅱ <span>Pausar música</span>";musicButton.setAttribute("aria-label","Pausar música");}
+ else{musicButton.innerHTML="♫ <span>Reproducir música</span>";musicButton.setAttribute("aria-label","Reproducir música");}
+}
+async function tryStartMusic(){
+ if(musicStarted||!audio.getAttribute("src"))return;
+ try{await audio.play();musicStarted=true;syncMusicButton();}
+ catch{
+  musicButton.innerHTML="♫ <span>Toca para escuchar</span>";
+  musicButton.setAttribute("aria-label","Toca para iniciar la música");
+ }
+}
 musicButton.addEventListener("click",async()=>{
  if(audio.paused){
-  try{await audio.play();musicButton.innerHTML="Ⅱ <span>Pausar música</span>";}
+  try{await audio.play();musicStarted=true;syncMusicButton();}
   catch{musicButton.innerHTML="♫ <span>No se pudo cargar la música</span>";}
- }else{audio.pause();musicButton.innerHTML="♫ <span>Reproducir música</span>";}
+ }else{audio.pause();syncMusicButton();}
 });
-audio.addEventListener("ended",()=>musicButton.innerHTML="♫ <span>Reproducir música</span>");
-audio.addEventListener("error",()=>{musicButton.title="Añade tu archivo autorizado en music/tema.mp3";musicButton.innerHTML="♫ <span>Añade tu canción</span>";});
+audio.addEventListener("play",syncMusicButton);
+audio.addEventListener("pause",syncMusicButton);
+audio.addEventListener("ended",syncMusicButton);
+audio.addEventListener("error",()=>{musicButton.title="Comprueba que music/tema.mp3 exista y sea un audio autorizado para compartir.";musicButton.innerHTML="♫ <span>Música no disponible</span>";});
+window.addEventListener("load",()=>{tryStartMusic();},{once:true});
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04),time=clock.elapsedTime;
