@@ -6,7 +6,7 @@ const letter=$("#letter"),customizer=$("#customizer"),audio=$("#background-music
 const musicButton=$("#music-toggle");
 let musicStarted=false;
 const defaults={
- title:"Algo que quería decirte",
+ title:"Para Eimmy 💗",
  message:"A veces, los detalles más pequeños guardan los sentimientos más bonitos. Esta flor es una pequeña forma de decirte que hay personas que hacen más especial cualquier día. Gracias por estar aquí.",
  signature:"Con mucho cariño ♡"
 };
