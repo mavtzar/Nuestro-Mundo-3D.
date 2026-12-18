@@ -196,6 +196,7 @@ function animate(){
 }
 animate();
 addEventListener("resize",()=>{
- camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+ small=matchMedia("(max-width:700px)").matches;
+ camera.aspect=innerWidth/innerHeight;camera.position.z=small?11.6:10.8;camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,small?1.35:1.7));
 });
