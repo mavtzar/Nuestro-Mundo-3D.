@@ -269,7 +269,6 @@ function animate(){
   letterToken.scale.setScalar(.01+emerge*.94);
   letterToken.rotation.x=-.12*(1-emerge);
   letterToken.rotation.z=-.12+emerge*.12;
-  petals.forEach(p=>{const t=THREE.MathUtils.clamp((progress-p.delay)/(1-p.delay),0,1);p.pivot.rotation.x=THREE.MathUtils.lerp(p.closed,p.open,ease(t));});
   head.rotation.y=.08*Math.sin(progress*Math.PI);
   if(progress>=1){opening=false;opened=true;letterEmerging=true;openButton.disabled=false;openButton.innerHTML="<span>✉</span> Leer la cartica";instruction.textContent="Dentro de la flor hay algo para ti";}
  }else if(!opened){
