@@ -1,47 +1,42 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#171020">
-  <meta name="description" content="Una flor guarda una pequeña sorpresa para ti.">
-  <title>La flor de los momentos</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=1">
-  <script type="importmap">
-    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
-  </script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171020"><meta name="description" content="Una flor guarda una carta hecha especialmente para ti.">
+<title>La flor de los momentos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
-  <main id="experience">
-    <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
-    <div id="scene" aria-label="Una flor tridimensional que puedes abrir"></div>
-    <header class="heading">
-      <span class="eyebrow">UN DETALLE HECHO CON CARIÑO</span>
-      <h1>La flor de los momentos</h1>
-      <p>Hay cosas bonitas que florecen cuando menos lo esperamos.</p>
-    </header>
-    <div class="instruction" id="instruction">
-      <span class="tiny-star">✦</span>
-      <span id="instruction-text">Toca el botón y deja que la flor se abra</span>
-    </div>
-    <button id="open-flower" class="main-button" type="button">
-      <span>✿</span> Abrir la flor
-    </button>
-    <section id="letter" class="letter-overlay" aria-hidden="true">
-      <article class="letter-card">
-        <div class="letter-flower">✿</div>
-        <span class="eyebrow">UNA CARTA PARA TI</span>
-        <h2>Algo que quería decirte</h2>
-        <p id="letter-message">A veces, los detalles más pequeños guardan los sentimientos más bonitos. Esta flor es una pequeña forma de decirte que hay personas que hacen más especial cualquier día. Gracias por estar aquí.</p>
-        <span class="signature">Con mucho cariño ♡</span>
-        <button id="close-letter" class="text-button" type="button">Volver a la flor</button>
-      </article>
-    </section>
-    <footer>Hecho con calma, detalle y un poquito de magia <span>✧</span></footer>
-  </main>
-  <script type="module" src="game.js?v=1"></script>
-</body>
-</html>
+<main id="experience">
+<div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+<div id="scene" aria-label="Flor tridimensional"></div>
+<header class="heading"><span class="eyebrow">UN DETALLE HECHO CON CARIÑO</span><h1>La flor de los momentos</h1><p>Hay cosas bonitas que florecen cuando menos lo esperamos.</p></header>
+<div class="instruction"><span class="tiny-star">✦</span><span id="instruction-text">Toca el botón y deja que la flor se abra</span></div>
+<div class="actions">
+<button id="open-flower" class="main-button" type="button"><span>✿</span> Abrir la flor</button>
+<button id="music-toggle" class="music-button" type="button" aria-label="Reproducir música">♫ <span>Reproducir música</span></button>
+<button id="customize-toggle" class="edit-button" type="button">Personalizar carta</button>
+</div>
+<audio id="background-music" preload="none" loop src="./music/tema.mp3"></audio>
+<section id="letter" class="letter-overlay" aria-hidden="true"><article class="letter-card">
+<div class="letter-flower">✿</div><span class="eyebrow">UNA CARTA PARA TI</span>
+<h2 id="letter-title">Algo que quería decirte</h2><p id="letter-message">A veces, los detalles más pequeños guardan los sentimientos más bonitos. Esta flor es una pequeña forma de decirte que hay personas que hacen más especial cualquier día. Gracias por estar aquí.</p>
+<span class="signature" id="letter-signature">Con mucho cariño ♡</span>
+<button id="close-letter" class="text-button" type="button">Volver a la flor</button>
+</article></section>
+<section id="customizer" class="letter-overlay editor-overlay" aria-hidden="true"><form id="custom-form" class="letter-card editor-card">
+<span class="eyebrow">HAZLA TUYA</span><h2>Personaliza tu carta</h2>
+<label for="custom-title">Título</label><input id="custom-title" maxlength="70" value="Algo que quería decirte">
+<label for="custom-message">Mensaje</label><textarea id="custom-message" rows="6" maxlength="1200">A veces, los detalles más pequeños guardan los sentimientos más bonitos. Esta flor es una pequeña forma de decirte que hay personas que hacen más especial cualquier día. Gracias por estar aquí.</textarea>
+<label for="custom-signature">Firma</label><input id="custom-signature" maxlength="70" value="Con mucho cariño ♡">
+<button class="text-button" type="submit">Crear enlace para compartir</button>
+<button id="cancel-customize" class="quiet-button" type="button">Cancelar</button>
+<p id="share-status" class="share-status" aria-live="polite">El enlace llevará tu carta personalizada.</p>
+</form></section>
+<footer>Hecho con calma, detalle y un poquito de magia <span>✧</span></footer>
+</main>
+<script type="module" src="game.js?v=2"></script>
+</body></html>
