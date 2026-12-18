@@ -55,18 +55,22 @@ function makeLeaf(angle,tilt){
 makeLeaf(.18,-.46);makeLeaf(Math.PI-.2,.4);
 
 const head=new THREE.Group();head.position.set(0,2.22,0);flower.add(head);
-const center=new THREE.Mesh(new THREE.SphereGeometry(.27,32,24),mat(0xd79a54,.4,{emissive:0x6e3b22,emissiveIntensity:.2}));
-center.scale.set(1,.68,1);head.add(center);
+const center=new THREE.Mesh(new THREE.SphereGeometry(.27,32,24),mat(0x8e45b8,.38,{emissive:0x321044,emissiveIntensity:.3}));
+center.scale.set(.82,.52,.7);center.position.set(0,-.02,.02);head.add(center);
+const lip=new THREE.Mesh(new THREE.SphereGeometry(.24,28,20),mat(0xc34dba,.34,{emissive:0x4b174f,emissiveIntensity:.22}));
+lip.scale.set(1.05,.48,1.45);lip.position.set(0,-.19,.22);head.add(lip);
+const throat=new THREE.Mesh(new THREE.SphereGeometry(.075,16,12),mat(0xffd77a,.3,{emissive:0x8b5522,emissiveIntensity:.3}));
+throat.scale.set(1,.7,.65);throat.position.set(0,-.19,.49);head.add(throat);
 function makePetalGeometry(length,width){
  const positions=[],colors=[],indices=[],segments=36,across=14;
- const bottom=new THREE.Color(0xb94f78),top=new THREE.Color(0xffd1d7),light=new THREE.Color(0xf5a9bd);
+ const bottom=new THREE.Color(0x71319d),top=new THREE.Color(0xd9b5ff),light=new THREE.Color(0xf4dfff);
  for(let i=0;i<=segments;i++){
   const t=i/segments;
   for(let j=0;j<=across;j++){
    const u=j/across*2-1;
    const edge=Math.pow(Math.abs(u),1.7);
-   const w=Math.sin(Math.PI*t)*width*(.16+.84*(1-edge));
-   const cup=.26*Math.sin(Math.PI*t)*(1-u*u);
+   const w=Math.pow(Math.sin(Math.PI*t),.72)*width*(.24+.76*(1-edge));
+   const cup=.19*Math.sin(Math.PI*t)*(1-u*u);
    positions.push(u*w,t*length,cup+.06*Math.sin(t*Math.PI*2));
    const c=bottom.clone().lerp(top,t*.78).lerp(light,(1-edge)*.18);
    colors.push(c.r,c.g,c.b);
@@ -82,25 +86,30 @@ function makePetalGeometry(length,width){
  geo.setIndex(indices);geo.computeVertexNormals();geo.computeBoundingSphere();
  return geo;
 }
-const outerGeo=makePetalGeometry(1.5,.44),innerGeo=makePetalGeometry(1.12,.34);
+const outerGeo=makePetalGeometry(1.62,.48),innerGeo=makePetalGeometry(1.42,.56);
 const petals=[];
-for(let i=0;i<10;i++){
- const pivot=new THREE.Group();pivot.rotation.y=i/10*Math.PI*2;pivot.rotation.x=-.12;
- const mesh=new THREE.Mesh(outerGeo,mat(0xffffff,.43,{vertexColors:true,side:THREE.DoubleSide}));
- mesh.position.y=.015;mesh.castShadow=false;mesh.frustumCulled=false;pivot.add(mesh);
- head.add(pivot);petals.push({pivot,closed:-.12,open:1.16,delay:i*.045});
+/* Cinco pétalos alargados y abiertos, inspirados en una orquídea morada */
+for(let i=0;i<3;i++){
+ const pivot=new THREE.Group();
+ pivot.rotation.y=i/3*Math.PI*2;
+ pivot.rotation.x=-.1;
+ const mesh=new THREE.Mesh(outerGeo,mat(0xffffff,.4,{vertexColors:true,side:THREE.DoubleSide}));
+ mesh.position.y=.015;mesh.frustumCulled=false;pivot.add(mesh);
+ head.add(pivot);petals.push({pivot,closed:-.1,open:1.12,delay:i*.09});
 }
-for(let i=0;i<8;i++){
- const pivot=new THREE.Group();pivot.rotation.y=i/8*Math.PI*2+.19;pivot.rotation.x=-.16;
- const mesh=new THREE.Mesh(innerGeo,mat(0xffffff,.42,{vertexColors:true,side:THREE.DoubleSide}));
- mesh.position.set(0,.045,.012);mesh.scale.setScalar(.87);mesh.frustumCulled=false;pivot.add(mesh);
- head.add(pivot);petals.push({pivot,closed:-.16,open:.94,delay:.24+i*.035});
+for(let i=0;i<2;i++){
+ const pivot=new THREE.Group();
+ pivot.rotation.y=i*Math.PI+.48;
+ pivot.rotation.x=-.14;
+ const mesh=new THREE.Mesh(innerGeo,mat(0xffffff,.38,{vertexColors:true,side:THREE.DoubleSide}));
+ mesh.position.set(0,.045,.025);mesh.frustumCulled=false;pivot.add(mesh);
+ head.add(pivot);petals.push({pivot,closed:-.14,open:1.02,delay:.2+i*.12});
 }
 const sepalMat=mat(0x557e59,.7);
-for(let i=0;i<6;i++){
- const s=new THREE.Mesh(new THREE.ConeGeometry(.15,.52,10),sepalMat);
- s.position.set(Math.cos(i*Math.PI/3)*.22,1.97,Math.sin(i*Math.PI/3)*.22);
- s.rotation.z=Math.PI+.42;s.rotation.y=i*Math.PI/3;head.add(s);
+for(let i=0;i<3;i++){
+ const s=new THREE.Mesh(new THREE.ConeGeometry(.12,.38,10),sepalMat);
+ s.position.set(Math.cos(i*Math.PI*2/3)*.2,-.12,Math.sin(i*Math.PI*2/3)*.2-.12);
+ s.rotation.z=Math.PI+.3;s.rotation.y=i*Math.PI*2/3;head.add(s);
 }
 const halo=new THREE.Mesh(new THREE.TorusGeometry(1.4,.012,8,100),new THREE.MeshBasicMaterial({color:0xe8b7c6,transparent:true,opacity:.32}));
 halo.rotation.x=Math.PI/2;halo.position.y=.02;flower.add(halo);
