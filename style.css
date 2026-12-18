@@ -32,3 +32,10 @@ footer{position:absolute;z-index:2;bottom:14px;left:12px;right:12px;text-align:c
 @media(max-width:600px){.heart{font-size:15px}.h3,.h7,.h9,.h11,.h12{display:none}.love-note{font-size:9px;max-width:128px;padding:6px 8px}.n1{left:2%;top:30%}.n2{right:2%;top:41%}.n3{left:2%;top:72%}.n4{right:2%;top:79%}.n5{top:20%}}
 @media(max-height:620px){.love-note{display:none}.heart{opacity:.48}}
 @media(prefers-reduced-motion:reduce){.heart,.love-note{animation:none;opacity:.45}}
+
+
+/* Acabados de interacción y accesibilidad */
+button:focus-visible,.editor-card input:focus-visible,.editor-card textarea:focus-visible{outline:2px solid #f4c9d8;outline-offset:4px}
+button{-webkit-tap-highlight-color:transparent}
+.letter-overlay{overscroll-behavior:contain}
+@media(max-width:600px){.heading{padding-top:env(safe-area-inset-top)}.actions{bottom:max(47px,calc(38px + env(safe-area-inset-bottom)))}footer{bottom:max(11px,env(safe-area-inset-bottom))}}
