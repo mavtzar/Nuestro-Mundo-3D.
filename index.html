@@ -1,34 +1,22 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#05030d">
-<meta name="description" content="Una rosa hecha de miles de palabras para Eimmy.">
-<meta property="og:title" content="Para Eimmy 💗">
-<meta property="og:description" content="Una rosa de palabras, luz y amor.">
-<title>Para Eimmy 💗</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070411"><meta name="description" content="Un universo de palabras para Eimmy.">
+<title>Un universo para Eimmy 💗</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=1">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
-<main id="experience">
-<div id="scene" aria-label="Rosa luminosa construida con palabras en un universo oscuro"></div>
-<header class="heading"><span class="eyebrow">UN UNIVERSO DE PALABRAS</span><h1>Para Eimmy 💗</h1><p>Una rosa hecha de todo lo que siento por ti.</p></header>
-<div class="instruction"><span class="tiny-star">✦</span><span id="instruction-text">Toca para ver cómo nace nuestra rosa</span></div>
-<div class="actions">
-<button id="open-flower" class="main-button" type="button">✧ Encender la magia</button>
-<button id="music-toggle" class="music-button" type="button" aria-label="Reproducir música">♫ <span>Reproducir música</span></button>
-</div>
-<audio id="background-music" preload="auto" loop src="./Rauw%20Alejandro%20-%20Algo%20M%C3%A1gico%20(Letra_Lyrics)(MP3_160K).mp3"></audio>
-<section id="letter" class="letter-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="letter-title">
-<article class="letter-card"><div class="letter-flower">✿</div><span class="eyebrow">UNA CARTA PARA TI</span><h2 id="letter-title">Para Eimmy 💗</h2><p id="letter-message"></p><span class="signature" id="letter-signature"></span><button id="close-letter" class="text-button" type="button">Volver a la rosa</button></article>
-</section>
-<footer>Una creación de Miguel Villamizar <span>♡</span></footer>
+<main id="app">
+<div id="scene" aria-label="Universo de palabras con la silueta de una gatita y un lazo rosa"></div>
+<header><span class="eyebrow">UN UNIVERSO HECHO DE PALABRAS</span><h1>Para Eimmy 💗</h1><p>Un cielo entero cabe en lo que siento por ti.</p></header>
+<div id="status">Toca para descubrir nuestro universo</div>
+<div class="controls"><button id="start" type="button">✧ Encender el universo</button><button id="music" type="button">♫ Escuchar música</button></div>
+<audio id="song" preload="auto" loop src="./Rauw%20Alejandro%20-%20Algo%20M%C3%A1gico%20(Letra_Lyrics)(MP3_160K).mp3"></audio>
+<footer>Una creación de Miguel Villamizar ♡</footer>
 </main>
-<script type="module" src="game.js?v=15"></script>
-</body>
-</html>
+<script type="module" src="game.js?v=1"></script>
+</body></html>
