@@ -1,38 +1,34 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#21172a"><meta name="description" content="Una rosa de palabras y luz, creada especialmente para Eimmy."><meta property="og:title" content="Para Eimmy 💗"><meta property="og:description" content="Una flor, una carta y un pequeño momento mágico.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05030d">
+<meta name="description" content="Una rosa hecha de miles de palabras para Eimmy.">
+<meta property="og:title" content="Para Eimmy 💗">
+<meta property="og:description" content="Una rosa de palabras, luz y amor.">
 <title>Para Eimmy 💗</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
 <main id="experience">
-<div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
-<div id="scene" aria-label="Rosa luminosa formada por palabras"></div>
-<div class="floating-love" aria-hidden="true">
- <span class="heart h1">💗</span><span class="heart h2">💗</span><span class="heart h3">💗</span><span class="heart h4">💗</span><span class="heart h5">💗</span><span class="heart h6">💗</span><span class="heart h7">💗</span><span class="heart h8">💗</span><span class="heart h9">💗</span><span class="heart h10">💗</span><span class="heart h11">💗</span><span class="heart h12">💗</span>
- <span class="love-note n1">Contigo todo es más mágico ✨</span><span class="love-note n2">Qué bonito coincidir contigo</span><span class="love-note n3">Un detallito solo para ti ♡</span><span class="love-note n4">Tú haces brillar mis días</span><span class="love-note n5">Eres un pensamiento bonito</span>
-</div>
-<header class="heading"><span class="eyebrow">UN DETALLE HECHO PARA TI</span><h1>Para Eimmy 💗</h1><p>Porque contigo, hasta lo sencillo se vuelve mágico.</p></header>
-<div class="instruction"><span class="tiny-star">✦</span><span id="instruction-text">Toca el botón y deja que la flor se abra</span></div>
+<div id="scene" aria-label="Rosa luminosa construida con palabras en un universo oscuro"></div>
+<header class="heading"><span class="eyebrow">UN UNIVERSO DE PALABRAS</span><h1>Para Eimmy 💗</h1><p>Una rosa hecha de todo lo que siento por ti.</p></header>
+<div class="instruction"><span class="tiny-star">✦</span><span id="instruction-text">Toca para ver cómo nace nuestra rosa</span></div>
 <div class="actions">
-<button id="open-flower" class="main-button" type="button"><span>✿</span> Ver la rosa mágica</button>
+<button id="open-flower" class="main-button" type="button">✧ Encender la magia</button>
 <button id="music-toggle" class="music-button" type="button" aria-label="Reproducir música">♫ <span>Reproducir música</span></button>
-
 </div>
 <audio id="background-music" preload="auto" loop src="./Rauw%20Alejandro%20-%20Algo%20M%C3%A1gico%20(Letra_Lyrics)(MP3_160K).mp3"></audio>
-<section id="letter" class="letter-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="letter-title"><article class="letter-card">
-<div class="letter-flower">✿</div><span class="eyebrow">UNA CARTA PARA TI</span>
-<h2 id="letter-title">Para Eimmy 💗</h2><p id="letter-message">A veces, los detalles más pequeños guardan los sentimientos más bonitos. Esta flor es una pequeña forma de decirte que hay personas que hacen más especial cualquier día. Gracias por estar aquí.</p>
-<span class="signature" id="letter-signature">Con mucho cariño ♡</span>
-<button id="close-letter" class="text-button" type="button">Volver a la flor</button>
-</article></section>
-
+<section id="letter" class="letter-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="letter-title">
+<article class="letter-card"><div class="letter-flower">✿</div><span class="eyebrow">UNA CARTA PARA TI</span><h2 id="letter-title">Para Eimmy 💗</h2><p id="letter-message"></p><span class="signature" id="letter-signature"></span><button id="close-letter" class="text-button" type="button">Volver a la rosa</button></article>
+</section>
 <footer>Una creación de Miguel Villamizar <span>♡</span></footer>
 </main>
-<script type="module" src="game.js?v=14"></script>
-</body></html>
+<script type="module" src="game.js?v=15"></script>
+</body>
+</html>
