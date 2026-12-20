@@ -6,17 +6,20 @@
 <title>Un universo para Eimmy 💗</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 </head>
 <body>
 <main id="app">
-<div id="scene" aria-label="Universo de palabras con la silueta de una gatita y un lazo rosa"></div>
+<div id="scene" aria-label="Universo 3D de palabras con una gatita y un lazo rosa"></div>
 <header><span class="eyebrow">UN UNIVERSO HECHO DE PALABRAS</span><h1>Para Eimmy 💗</h1><p>Un cielo entero cabe en lo que siento por ti.</p></header>
-<div id="status">Toca para descubrir nuestro universo</div>
-<div class="controls"><button id="start" type="button">✧ Encender el universo</button><button id="music" type="button">♫ Escuchar música</button></div>
+<div id="status">Arrastra para girar · Pellizca para acercar</div>
+<div class="controls">
+ <div class="control-row"><button id="start" type="button">✧ Revelar universo</button><button id="reset" type="button" aria-label="Centrar la vista">◎ Centrar</button></div>
+ <button id="music" type="button">♫ Escuchar música</button>
+</div>
 <audio id="song" preload="auto" loop src="./Rauw%20Alejandro%20-%20Algo%20M%C3%A1gico%20(Letra_Lyrics)(MP3_160K).mp3"></audio>
 <footer>Una creación de Miguel Villamizar ♡</footer>
 </main>
-<script type="module" src="game.js?v=1"></script>
+<script type="module" src="game.js?v=2"></script>
 </body></html>
