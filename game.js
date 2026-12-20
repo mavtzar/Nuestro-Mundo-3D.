@@ -129,7 +129,7 @@ for(let r=0;r<rings;r++){
 let state="idle",progress=0;
 const clock=new THREE.Clock(),ease=t=>t*t*(3-2*t);
 function start(){
- if(state!=="idle")return;
+ if(state==="forming")return;
  state="forming";progress=0;startButton.disabled=true;
  startButton.textContent="✧ El universo está despertando";
  status.textContent="Miles de palabras están formando una sorpresa...";
@@ -164,7 +164,7 @@ function animate(){
   camera.position.set(0,centerY,THREE.MathUtils.lerp(z,13,out));
   camera.lookAt(0,centerY,0);
   tunnel.rotation.z=time*.13;
-  tunnelWords.forEach(({material,delay})=>material.opacity=tunnel.visible?.9*ease(THREE.MathUtils.clamp((progress-.35-delay)/.17,0,1)):0);
+  tunnelWords.forEach(({material,delay})=>material.opacity=tunnel.visible ? .9*ease(THREE.MathUtils.clamp((progress-.35-delay)/.17,0,1)) : 0);
   if(progress>=1){
    state="complete";tunnel.visible=false;camera.position.set(0,2.7,13);camera.lookAt(0,centerY,0);
    faceWords.forEach(({sprite})=>sprite.material.opacity=.92);
@@ -186,13 +186,6 @@ function animate(){
    halo.material.opacity=.72+.1*Math.sin(time*2);haloLight.intensity=30;
   }
   camera.lookAt(0,centerY,0);
- }
- if(state==="complete"&&startButton.textContent.includes("Volver")){
-  // Reiniciar el recorrido sin borrar la forma final.
- }
- if(state==="complete"&&startButton.dataset.replay!=="yes"){
-  startButton.dataset.replay="yes";
-  startButton.addEventListener("click",()=>{state="forming";progress=0;startButton.disabled=true;startButton.textContent="✧ El universo está despertando";status.textContent="Las palabras vuelven a girar a tu alrededor...";},{once:true});
  }
  stars.rotation.y=time*.0025;
  renderer.render(scene,camera);
