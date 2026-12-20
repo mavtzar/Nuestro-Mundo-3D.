@@ -185,6 +185,57 @@ for(let i=0;i<(small?22:38);i++){
  dot.position.set(Math.cos(a)*r,.45+(i%7)*.48,Math.sin(a)*r);
  scene.add(dot);sparkles.push({mesh:dot,phase:i*.7,baseY:dot.position.y});
 }
+
+/* Rosa de palabras y túnel tipográfico inspirados en la referencia */
+head.visible=false;
+letterToken.visible=false;
+const wordRose=new THREE.Group();scene.add(wordRose);
+const phrasePool=["Te amo","Mi vida","Algo mágico","Eimmy","Contigo","Siempre","Mi amor","Qué bonito","Tú y yo","💗","Te amooo","Mi florecita"];
+function makeWordTexture(text,color="#ff9bcf"){
+ const c=document.createElement("canvas");c.width=512;c.height=128;
+ const x=c.getContext("2d");x.clearRect(0,0,512,128);
+ x.font="bold 54px Georgia";x.textAlign="center";x.textBaseline="middle";
+ x.shadowColor=color;x.shadowBlur=22;x.fillStyle=color;x.fillText(text,256,64);
+ x.shadowBlur=5;x.fillStyle="#ffe6f5";x.fillText(text,256,64);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
+}
+const wordTextures=phrasePool.map((p,i)=>makeWordTexture(p,i%3===0?"#ff72bb":i%3===1?"#f6a5df":"#ffc4e8"));
+const wordMats=wordTextures.map(t=>new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+const roseWords=[];
+const roseCount=small?230:420;
+for(let i=0;i<roseCount;i++){
+ const t=(i+.5)/roseCount,angle=i*2.399963;
+ const radius=.12+1.12*Math.sqrt(t);
+ const z=.16*Math.sin(angle*2)+.09*Math.cos(i*.31);
+ const sprite=new THREE.Sprite(wordMats[i%wordMats.length]);
+ const scale=.16+(i%5)*.025;
+ sprite.scale.set(scale*2.8,scale,.01);
+ sprite.position.set(Math.cos(angle)*radius,2.55+Math.sin(angle)*radius,z);
+ wordRose.add(sprite);roseWords.push(sprite);
+}
+const roseCore=new THREE.Mesh(new THREE.SphereGeometry(.16,24,18),new THREE.MeshBasicMaterial({color:0xff78c8,transparent:true,opacity:.85}));
+roseCore.position.set(0,2.55,.12);wordRose.add(roseCore);
+const roseGlow=new THREE.PointLight(0xff55b8,20,6,2);roseGlow.position.set(0,2.55,1);scene.add(roseGlow);
+const wordTunnel=new THREE.Group();scene.add(wordTunnel);wordTunnel.visible=false;
+const tunnelMats=wordTextures.map(t=>new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.9}));
+const ringCount=small?10:15,wordsPerRing=small?18:28;
+for(let r=0;r<ringCount;r++){
+ const z=5.5-r*.82,rad=2.05+(r%3)*.12;
+ for(let j=0;j<wordsPerRing;j++){
+  const a=j/wordsPerRing*Math.PI*2+r*.12;
+  const sp=new THREE.Sprite(tunnelMats[(r*3+j)%tunnelMats.length]);
+  sp.position.set(Math.cos(a)*rad,2.55+Math.sin(a)*rad,z);
+  sp.scale.set(.62+(j%3)*.12,.16+(j%2)*.035,1);
+  sp.material.rotation=a+Math.PI/2;
+  wordTunnel.add(sp);
+ }
+}
+const starField=new THREE.Group();scene.add(starField);
+const starGeo=new THREE.BufferGeometry(),starPos=[];
+for(let i=0;i<260;i++)starPos.push((Math.random()-.5)*18,Math.random()*10-.5,(Math.random()-.5)*24-5);
+starGeo.setAttribute("position",new THREE.Float32BufferAttribute(starPos,3));
+starField.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xf9d9f2,size:.035,transparent:true,opacity:.9})));
+
 const clock=new THREE.Clock();let opening=false,opened=false,progress=0,letterEmerging=false;
 const ease=t=>t*t*(3-2*t);
 function beginOpening(){
@@ -192,7 +243,7 @@ function beginOpening(){
  opening=true;progress=0;openButton.disabled=true;
  letterToken.visible=false;letterToken.scale.setScalar(.01);
  openButton.innerHTML="<span>✧</span> La magia está floreciendo";
- instruction.textContent="La orquídea despierta...";
+ instruction.textContent="Las palabras hacen florecer algo mágico...";
 }
 function closeOverlay(el){el.classList.remove("visible");el.setAttribute("aria-hidden","true");}
 function openOverlay(el){el.classList.add("visible");el.setAttribute("aria-hidden","false");}
@@ -231,6 +282,13 @@ function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04),time=clock.elapsedTime;
  if(opening){
+  wordTunnel.visible=progress>.16&&progress<.82;
+  const travel=THREE.MathUtils.clamp((progress-.18)/.58,0,1);
+  const zoom=ease(travel);
+  camera.position.set(0,3.1,THREE.MathUtils.lerp(10.8,-3.2,zoom));
+  camera.lookAt(0,2.55,0);
+  wordTunnel.rotation.z=time*.025;
+  roseWords.forEach((w,i)=>{w.material.opacity=.78+.22*Math.sin(time*2+i*.17);});
   progress=Math.min(1,progress+dt/(reduceMotion?1.5:6.2));
   // La flor permanece completamente recta; solo se despliegan los pétalos.
   head.rotation.set(0,0,0);
@@ -254,15 +312,17 @@ function animate(){
   letterToken.rotation.set(0,0,0);
   head.rotation.y=0;
   if(progress>=1){
+   camera.position.set(0,3.1,10.8);camera.lookAt(0,2.05,0);wordTunnel.visible=false;
    opening=false;opened=true;letterEmerging=true;
    petals.forEach(p=>{p.pivot.rotation.x=p.open;p.pivot.rotation.z=p.spread;});
    innerGlow.intensity=34;heartGlow.material.opacity=.48;
-   letterToken.visible=true;letterToken.position.set(0,2.22,1.44);letterToken.scale.setScalar(.94);
+   letterToken.visible=false;letterToken.position.set(0,2.22,1.44);letterToken.scale.setScalar(.94);
    letterToken.rotation.set(0,0,0);
    openButton.disabled=false;openButton.innerHTML="<span>✉</span> Leer la cartica";
-   instruction.textContent="Una carta iluminada en el corazón de la flor";
+   instruction.textContent="Un universo de palabras, hecho para ti";
   }
  }else if(!opened){
+  wordTunnel.visible=false;camera.position.set(0,3.1,small?11.6:10.8);camera.lookAt(0,2.05,0);
   head.rotation.set(0,0,0);
   petals.forEach(p=>{p.pivot.rotation.x=p.closed;p.pivot.rotation.z=0;});
  }
@@ -278,11 +338,12 @@ function animate(){
   innerGlow.intensity=32+Math.sin(time*2)*2;
   heartGlow.material.opacity=.42+.06*Math.sin(time*2.4);
  }
+ roseGlow.intensity=18+Math.sin(time*2.2)*3;
  renderer.render(scene,camera);
 }
 animate();
 addEventListener("resize",()=>{
  small=matchMedia("(max-width:700px)").matches;
- camera.aspect=innerWidth/innerHeight;camera.position.z=small?11.6:10.8;camera.updateProjectionMatrix();
+ camera.aspect=innerWidth/innerHeight;if(!opening)camera.position.z=small?11.6:10.8;camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,small?1.35:1.7));
 });
